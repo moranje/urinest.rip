@@ -2,18 +2,23 @@
   <LandingTemplate
     :items="questionnaireStore.questionnaireList"
     :icon-keys="landingIconKeys"
-    title="Beslishulp urineonderzoek — kies een test"
+    title="Beslishulp urineonderzoek"
+    :unavailable-ids="unavailableIds"
     label="Beslishulp urineonderzoek"
-    secondary-heading="Urineweginfecties"
+    secondary-heading="Bekende bevinding"
     :questionnaire-path="questionnairePath"
     :icon-component="resolveLandingIconComponent"
     :prefetch-questionnaire="prefetchQuestionnaire"
     @prefetch-error="handlePrefetchError"
-  />
+  >
+    <template #assessment><AssessmentReset /></template>
+  </LandingTemplate>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { useRoleStore } from "../store/roleStore";
+import { computed, onMounted } from "vue";
+import AssessmentReset from "../components/AssessmentReset.vue";
 import LandingTemplate from "../components/templates/LandingTemplate.vue";
 import {
   landingIconKeys,
@@ -24,6 +29,13 @@ import { handleError } from "../lib/errors";
 import { useQuestionnaireStore } from "../store/questionnaireStore";
 
 const questionnaireStore = useQuestionnaireStore();
+
+const roleStore = useRoleStore();
+const unavailableIds = computed(() =>
+  questionnaireStore.questionnaireList
+    .filter((item) => item.audience?.length && !item.audience.includes(roleStore.role))
+    .map((item) => item.id),
+);
 
 const questionnairePageChunk = () => import("./QuestionnairePage.vue");
 

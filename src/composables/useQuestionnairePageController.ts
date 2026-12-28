@@ -23,6 +23,7 @@ import {
 } from "../lib/question-route";
 import { appendStoredRedirectTrail, clearStoredRedirectTrail } from "../lib/redirect-trail";
 import { useQuestionnaireStore } from "../store/questionnaireStore";
+import { validateConditions } from "@moranje/beslismodel/core";
 import { useRoleStore } from "../store/roleStore";
 import type { Answer, AnswerValue, QuestionOption as QuestionOptionData } from "../types";
 
@@ -452,8 +453,26 @@ export function useQuestionnairePageController(questionnaireId: MaybeRefOrGetter
     return runner.isOptionSelected(option);
   };
 
+  const restricted = computed(() => {
+    const audience = questionnaire.value?.audience;
+    if (audience?.length && !audience.includes(roleStore.role)) return true;
+    const conditions =
+      currentQuestion.value?.conditions?.filter((item) => item.questionId === "_role") ?? [];
+    return !validateConditions({ _role: roleStore.role }, conditions).isValid;
+  });
+
   const handleKeyDown = (event: KeyboardEvent): void => {
-    if (isLoading.value) return;
+    if (
+      isLoading.value ||
+      restricted.value ||
+      event.defaultPrevented ||
+      event.repeat ||
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
 
     if (event.key === "Escape" && activePopoverOptionId.value) {
       closePopover();
@@ -583,10 +602,12 @@ export function useQuestionnairePageController(questionnaireId: MaybeRefOrGetter
     popoverDescription,
     popoverShouldFocus,
     popoverStyle,
+    flowTitle: computed(() => questionnaire.value?.title ?? ""),
     progressLabel,
     progressMax,
     progressText,
     progressValue,
+    restricted,
     restartQuestionnaire,
     schedulePopoverClose,
     selectOption,

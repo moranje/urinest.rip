@@ -1,52 +1,57 @@
 <template>
   <Card class="question-panel" variant="elevated">
-    <QuestionToolbar :can-restart="canRestart" @restart="emit('restart')" />
+    <QuestionToolbar :can-restart="canRestart" @restart="emit('restart')">
+      <Icon name="activity" :size="18" /> {{ flowTitle }}
+    </QuestionToolbar>
     <ProgressBar
       :value="progressValue"
       :max="progressMax"
       label="Indicatieve voortgang door vragenlijst"
     />
     <p class="sr-only" aria-live="polite">Nieuwe vraag: {{ question.text }}</p>
-    <div class="question-panel__header">
-      <h1 :id="titleId" ref="titleRef" class="question-panel__title" tabindex="-1">
-        {{ question.text }}
-      </h1>
-      <p v-if="stepDescription" :id="stepId" class="question-panel__step">
-        {{ stepDescription }}
-      </p>
+    <div :key="question.id" class="question-panel__body">
+      <div class="question-panel__header">
+        <h1 :id="titleId" ref="titleRef" class="question-panel__title" tabindex="-1">
+          {{ question.text }}
+        </h1>
+        <p v-if="stepDescription" :id="stepId" class="question-panel__step">
+          {{ stepDescription }}
+        </p>
+      </div>
+
+      <ChoiceGroup
+        :options="question.options"
+        :selected-option-ids="selectedOptionIds"
+        :selected-count="selectedCount"
+        :has-selected-options="hasSelectedOptions"
+        :multi-select="multiSelect"
+        :non-touch="nonTouch"
+        :submitting="submitting"
+        :labelled-by="titleId"
+        :described-by="stepDescription ? stepId : undefined"
+        :active-popover-option-id="activePopoverOptionId"
+        @choose="emit('choose', $event)"
+        @show-popover="(option, event) => emit('showPopover', option, event)"
+        @toggle-popover="(option, event) => emit('togglePopover', option, event)"
+        @schedule-popover-close="emit('schedulePopoverClose')"
+        @close-popover="emit('closePopover')"
+        @confirm="emit('confirm')"
+      />
+
+      <!-- eslint-disable vue/no-v-html -- sanitized Markdown from compiled YAML -->
+      <div
+        v-if="question.description && descriptionHtml"
+        class="question-panel__description"
+        v-html="descriptionHtml"
+      />
+      <!-- eslint-enable vue/no-v-html -->
     </div>
-
-    <ChoiceGroup
-      :options="question.options"
-      :selected-option-ids="selectedOptionIds"
-      :selected-count="selectedCount"
-      :has-selected-options="hasSelectedOptions"
-      :multi-select="multiSelect"
-      :non-touch="nonTouch"
-      :submitting="submitting"
-      :labelled-by="titleId"
-      :described-by="stepDescription ? stepId : undefined"
-      :active-popover-option-id="activePopoverOptionId"
-      @choose="emit('choose', $event)"
-      @show-popover="(option, event) => emit('showPopover', option, event)"
-      @toggle-popover="(option, event) => emit('togglePopover', option, event)"
-      @schedule-popover-close="emit('schedulePopoverClose')"
-      @close-popover="emit('closePopover')"
-      @confirm="emit('confirm')"
-    />
-
-    <!-- eslint-disable vue/no-v-html -- sanitized Markdown from compiled YAML -->
-    <div
-      v-if="question.description && descriptionHtml"
-      class="question-panel__description"
-      v-html="descriptionHtml"
-    />
-    <!-- eslint-enable vue/no-v-html -->
   </Card>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import Icon from "../primitives/Icon.vue";
 import ChoiceGroup from "../molecules/ChoiceGroup.vue";
 import Card from "../primitives/Card.vue";
 import ProgressBar from "../primitives/ProgressBar.vue";
@@ -56,6 +61,7 @@ import type { Question, QuestionOption } from "../../types";
 const props = withDefaults(
   defineProps<{
     question: Question;
+    flowTitle?: string;
     stepDescription?: string;
     descriptionHtml?: string;
     canRestart: boolean;
@@ -72,6 +78,7 @@ const props = withDefaults(
     activePopoverOptionId?: string | null;
   }>(),
   {
+    flowTitle: "",
     stepDescription: "",
     descriptionHtml: "",
     submitting: false,
@@ -94,6 +101,8 @@ const titleId = computed(() => `q-title-${props.question.id}`);
 const stepId = computed(() => `q-step-${props.question.id}`);
 
 function focusTitle(): void {
+  const main = titleRef.value?.closest("main");
+  if (main) main.scrollTop = 0;
   titleRef.value?.focus({ preventScroll: true });
 }
 
@@ -122,14 +131,14 @@ watch(
 }
 
 .question-panel__header {
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
 }
 
 .question-panel__title {
   margin: 0 0 var(--spacing-sm) 0;
   color: var(--md-sys-color-on-surface);
   font: var(--md-sys-typescale-headline-small);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .question-panel__title:focus {
@@ -139,12 +148,14 @@ watch(
 .question-panel__step {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font: var(--md-sys-typescale-body-small);
+  font: var(--md-sys-typescale-body-medium);
 }
 
 .question-panel__description {
   margin-top: var(--spacing-lg);
-  padding-top: 0;
+  padding: var(--spacing-md);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--canvas);
   border: 0;
   color: var(--md-sys-color-on-surface-variant);
   font: var(--md-sys-typescale-body-medium);
@@ -160,7 +171,7 @@ watch(
 @container questionnaire (max-width: 37.5rem) {
   .question-panel {
     margin: var(--spacing-sm) 0;
-    padding: var(--spacing-md);
+    padding: var(--spacing-lg);
   }
 
   .question-panel__header {
@@ -185,5 +196,29 @@ watch(
     max-width: var(--layout-content-max-width);
     margin: var(--spacing-xl) auto;
   }
+}
+
+.question-panel__header .question-panel__title {
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  line-height: 1.26;
+}
+.question-panel__description :deep(p) {
+  margin: 0;
+}
+.question-panel :deep(.progress-bar) {
+  margin-bottom: var(--spacing-lg);
+}
+.question-panel :deep(.progress-bar-track) {
+  height: 4px;
+  background: var(--panel-line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-panel__body {
+    animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
+  }
+}
+.question-panel__description :deep(a) {
+  font-weight: 560;
 }
 </style>

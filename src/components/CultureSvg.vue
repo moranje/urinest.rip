@@ -1,165 +1,112 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hover?: boolean;
-    touch?: boolean;
-  }>(),
-  {
-    hover: false,
-    touch: false,
-  },
-);
+import LabPaint from "./LabPaint.vue";
+defineProps<{ hover?: boolean; touch?: boolean }>();
+const colonies = [
+  [60, 86, 2],
+  [70, 77, 2.4],
+  [67, 90, 1],
+  [76, 93, 2.4],
+  [88, 76, 1.3],
+  [90, 89, 2],
+  [97, 94, 1.2],
+  [104, 81, 1.4],
+  [110, 89, 2.3],
+  [120, 98, 1.6],
+  [137, 86, 1.8],
+  [142, 95, 2],
+  [157, 88, 1.2],
+  [162, 83, 2.3],
+  [86, 100, 1.4],
+  [110, 103, 1.5],
+  [129, 80, 1.6],
+  [55, 81, 0.9],
+  [81, 85, 1.4],
+  [94, 82, 1],
+  [103, 87, 1.5],
+  [116, 85, 1],
+  [138, 76, 1.3],
+  [151, 80, 1.4],
+  [132, 96, 1.7],
+  [127, 92, 1],
+  [149, 90, 1.4],
+  [101, 99, 0.9],
+];
 </script>
-
 <template>
   <svg
-    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 220 156"
+    aria-hidden="true"
+    focusable="false"
+    class="lab-art"
+    data-plate="culture"
+    :class="{ engaged: hover || touch }"
     fill="none"
-    viewBox="0 0 200 200"
-    :class="{ culture: true, hover: props.hover, touch: props.touch }"
+    stroke="var(--ink)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   >
-    <!-- Petri Dish -->
-    <g
-      class="base-lines"
-      stroke="currentColor"
-      stroke-width="4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <circle cx="100" cy="100" r="85" fill="var(--md-sys-color-surface-container-lowest)" />
-      <circle cx="100" cy="100" r="95" stroke-opacity="0.5" />
-      <path d="M 40 80 A 65 65 0 0 1 120 38" stroke-opacity="0.2" stroke-width="6" />
-    </g>
+    <LabPaint id="culture" />
 
-    <!-- Colonies -->
-    <g
-      class="colonies"
-      fill="var(--md-sys-color-primary)"
-      stroke="var(--md-sys-color-surface)"
-      stroke-width="1.5"
-    >
-      <!-- primary colored -->
-      <circle cx="90" cy="90" r="6" class="colony c-1" />
-      <circle cx="110" cy="70" r="8" class="colony c-2" />
-      <circle cx="60" cy="100" r="5" class="colony c-3" />
-      <circle cx="120" cy="120" r="7" class="colony c-4" />
-      <circle cx="50" cy="70" r="9" class="colony c-5" />
-      <circle cx="140" cy="90" r="4" class="colony c-6" />
-      <circle cx="80" cy="50" r="7" class="colony c-7" />
-      <circle cx="130" cy="150" r="6" class="colony c-8" />
-      <circle cx="50" cy="130" r="5" class="colony c-9" />
-
-      <!-- tertiary colored -->
-      <circle cx="70" cy="140" r="8" class="colony c-10 tertiary" />
-      <circle cx="150" cy="110" r="5" class="colony c-11 tertiary" />
-      <circle cx="100" cy="135" r="7" class="colony c-12 tertiary" />
-      <circle cx="85" cy="115" r="4" class="colony c-13 tertiary" />
-      <circle cx="115" cy="45" r="6" class="colony c-14 tertiary" />
+    <g transform="rotate(-9 110 86)">
+      <path d="M35 83V103A75 32 0 0 0 185 103V83" fill="url(#culture-glass)" />
+      <ellipse cx="110" cy="83" rx="75" ry="32" fill="url(#culture-wash)" />
+      <ellipse cx="110" cy="85" rx="69" ry="26.5" fill="var(--agar)" fill-opacity=".78" />
+      <path
+        d="M39 96C48 140 172 142 181 96M36 88C38 133 182 133 184 88"
+        stroke-width=".7"
+        stroke="var(--muted)"
+      />
+      <g stroke="var(--cream)" opacity=".64" stroke-width="1.3">
+        <path d="M56 78L88 91L61 75L99 89L71 72L108 86L81 69L120 84L92 67L127 80L103 65L136 76" />
+        <path d="M117 66L151 84L125 70L155 89L135 75L154 94L137 84L146 99" />
+        <path d="M145 95L116 104L140 92L107 103L129 92L96 102L118 91L86 99" />
+      </g>
+      <ellipse
+        v-for="(pt, i) in colonies"
+        :key="i"
+        :cx="pt[0]"
+        :cy="pt[1]"
+        :rx="pt[2]"
+        :ry="pt[2] * 0.65"
+        stroke-width=".62"
+        :fill="i % 3 ? 'var(--cream)' : 'var(--ochre)'"
+      />
+      <g class="lid">
+        <path
+          d="M32 54V65A78 32 0 0 0 188 65V54"
+          fill="url(#culture-glass)"
+          fill-opacity=".68"
+          stroke="var(--muted)"
+        />
+        <ellipse
+          cx="110"
+          cy="54"
+          rx="78"
+          ry="32"
+          fill="url(#culture-glass)"
+          fill-opacity=".5"
+          stroke-width="1.1"
+        />
+        <ellipse cx="110" cy="54" rx="74" ry="29" stroke="var(--muted)" stroke-width=".68" />
+        <path
+          d="M43 52C51 32 106 23 141 32M38 66Q54 93 118 93"
+          stroke="var(--paper)"
+          stroke-width="2"
+        />
+        <path d="M157 79V88M160 78V87M163 77V86" stroke-width=".7" />
+      </g>
     </g>
   </svg>
 </template>
-
 <style scoped>
-.culture {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  color: var(--md-sys-color-outline);
-}
-
-.base-lines circle {
-  transition: fill 0.8s var(--motion-easing-standard);
-}
-
-.colony {
-  opacity: 0;
-  transform: scale(0.5);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.tertiary {
-  fill: var(--md-sys-color-tertiary);
-}
-
-/* Base colors for empty/inactive state */
-@media screen and (hover: none) {
-  .culture:not(.touch) .colony {
-    opacity: 0.2;
-    transform: scale(0.8);
-    fill: var(--md-sys-color-outline-variant);
+@media (prefers-reduced-motion: no-preference) {
+  .lid {
+    transition: transform 0.7s var(--motion-easing-out);
+    transform-origin: 40px 60px;
   }
-}
-@media screen and (hover: hover) {
-  .culture:not(.hover) .colony {
-    opacity: 0.2;
-    transform: scale(0.8);
-    fill: var(--md-sys-color-outline-variant);
+  .engaged .lid {
+    transform: translate(-4px, -6px) rotate(-3deg);
   }
-}
-
-/* Animations */
-@keyframes bloom {
-  0% {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.culture.hover .colony,
-.culture.touch .colony {
-  animation: bloom 0.8s var(--motion-easing-emphasized) forwards;
-}
-
-.c-1 {
-  animation-delay: 0.1s;
-}
-.c-2 {
-  animation-delay: 0.2s;
-}
-.c-3 {
-  animation-delay: 0.3s;
-}
-.c-4 {
-  animation-delay: 0.25s;
-}
-.c-5 {
-  animation-delay: 0.4s;
-}
-.c-6 {
-  animation-delay: 0.15s;
-}
-.c-7 {
-  animation-delay: 0.35s;
-}
-.c-8 {
-  animation-delay: 0.45s;
-}
-.c-9 {
-  animation-delay: 0.5s;
-}
-.c-10 {
-  animation-delay: 0.55s;
-}
-.c-11 {
-  animation-delay: 0.6s;
-}
-.c-12 {
-  animation-delay: 0.65s;
-}
-.c-13 {
-  animation-delay: 0.7s;
-}
-.c-14 {
-  animation-delay: 0.75s;
 }
 </style>

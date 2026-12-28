@@ -32,7 +32,9 @@ describe("ResultSectionList", () => {
     expect(wrapper.get(".result-description").text()).toBe("Korte samenvatting voor de gebruiker.");
     expect(wrapper.get(".status-badge").classes()).toContain("badge--u1");
     expect(wrapper.get(".status-badge").attributes("role")).toBe("status");
-    expect(wrapper.get(".status-badge").attributes("aria-label")).toBe("Urgentie U1 - spoed");
+    expect(wrapper.get(".status-badge").attributes("aria-label")).toBe(
+      "Urgentie U1 - levensbedreigend",
+    );
     expect(wrapper.text()).toContain("Verricht urinekweek.");
     expect(wrapper.get(".notice").attributes("role")).toBe("alert");
     expect(wrapper.text()).toContain("Controleer alarmsymptomen.");
@@ -44,6 +46,17 @@ describe("ResultSectionList", () => {
     expect(sourceLinks).toHaveLength(2);
     expect(sourceLinks[0]?.text()).toContain("NHG-Standaard");
     expect(sourceLinks[1]?.text()).toContain("Lokaal protocol");
+  });
+
+  it.each([
+    ["U2", "spoed"],
+    ["U3", "dringend"],
+  ])("uses consistent urgency wording for %s", (urgency, label) => {
+    const badge = mount(ResultSectionList, { props: { result: { ...result, urgency } } }).get(
+      ".status-badge",
+    );
+    expect(badge.text()).toBe(`Urgentie ${urgency} - ${label}`);
+    expect(badge.attributes("aria-label")).toBe(badge.text());
   });
 
   it("keeps slot content in the clinical section order", () => {

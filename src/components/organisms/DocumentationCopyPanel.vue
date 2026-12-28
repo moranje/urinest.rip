@@ -1,6 +1,9 @@
 <template>
   <section v-if="trimmedText" class="result-section documentation-section">
     <h2 class="section-title">Documenteer (voor EPD)</h2>
+    <p class="documentation-note">
+      Controleer de concepttekst en pas dosering en afspraken aan voor deze patiënt.
+    </p>
     <Card class="documentation-content" variant="outlined">
       <pre class="documentation-text">{{ trimmedText }}</pre>
       <CopyAction
@@ -47,16 +50,18 @@ const trimmedText = computed(() => props.text.trim());
 
 .documentation-text {
   flex-grow: 1;
+  min-width: 0;
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
-  font-family: "SF Mono", "Menlo", "Consolas", monospace;
-  font-size: 13px;
+  font: var(--md-sys-typescale-body-medium);
+  line-height: 1.6;
   white-space: pre-wrap;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .documentation-copy-action {
   flex-shrink: 0;
+  min-inline-size: 9.5rem;
 }
 
 @container result-main (max-width: 30rem) {
@@ -68,6 +73,17 @@ const trimmedText = computed(() => props.text.trim());
 
   .documentation-copy-action {
     width: 100%;
+  }
+}
+
+.documentation-note {
+  font: var(--md-sys-typescale-body-small);
+  margin: 0 0 var(--spacing-sm);
+  color: var(--md-sys-color-on-surface-variant);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .documentation-section {
+    animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
   }
 }
 </style>

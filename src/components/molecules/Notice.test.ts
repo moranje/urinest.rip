@@ -67,10 +67,10 @@ describe("Notice", () => {
     const warningCss = source.match(/\.notice--warning\s*\{(?<body>[\s\S]*?)\n\}/)?.groups?.body;
 
     expect(baseCss).toBeDefined();
-    expect(baseCss).toContain("gap: var(--spacing-md)");
+    expect(baseCss).toContain("gap: var(--spacing-sm)");
     expect(baseCss).toContain("--notice-accent-width: 4px");
-    expect(baseCss).toContain("--notice-padding-block: clamp(24px, 4vw, 36px)");
-    expect(baseCss).toContain("--notice-padding-inline: clamp(32px, 5vw, 48px)");
+    expect(baseCss).toContain("--notice-padding-block: clamp(16px, 2.5vw, 24px)");
+    expect(baseCss).toContain("--notice-padding-inline: clamp(20px, 3vw, 28px)");
     expect(baseCss).toContain("padding-block: var(--notice-padding-block)");
     expect(baseCss).toContain("padding-inline: var(--notice-padding-inline)");
     expect(baseCss).toContain("border: 0");

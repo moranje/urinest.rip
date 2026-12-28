@@ -132,8 +132,8 @@ describe("design tokens", () => {
     expect(extension.specification).toBe("https://www.designtokens.org/TR/2025.10/format/");
     expect(extension.skippedCssVariables).not.toContain("--md-sys-color-primary");
     expect(extension.skippedCssVariables).not.toContain("--md-ref-palette-clinical-green-40");
-    expect(tokenExport.md.ref.palette.clinical.green["40"].$value.hex).toBe("#16a34a");
-    expect(tokenExport.md.ref.palette.clinical.green["30"].$value.hex).toBe("#005a2b");
+    expect(tokenExport.md.ref.palette.clinical.green["40"].$value.hex).toBe("#206358");
+    expect(tokenExport.md.ref.palette.clinical.green["30"].$value.hex).toBe("#1c514a");
     expect(tokenExport.md.sys.color.primary.light.$value).toBe(
       "{md.ref.palette.clinical.green.40}",
     );
@@ -141,8 +141,8 @@ describe("design tokens", () => {
       "{md.ref.palette.clinical.green.30}",
     );
     expect(extension.theme).toEqual({
-      backgroundColor: { dark: "#1a1c1e", light: "#fcfcff" },
-      themeColor: { dark: "#005a2b", light: "#16a34a" },
+      backgroundColor: { dark: "#142020", light: "#f3f7f5" },
+      themeColor: { dark: "#1c514a", light: "#206358" },
     });
     expect(tokenDistribution.generatedBy).toBe("scripts/check-design-token-distribution.mjs");
     expect(tokenDistribution.source).toEqual({
@@ -163,11 +163,11 @@ describe("design tokens", () => {
     expect(tokenDistributionDoc).toContain("npm run tokens:distribution:write");
     expect(tokenDistributionDoc).toContain("tokens-studio-figma");
     expect(themeScript).toContain("window.__BESLISMODEL_THEME_TOKENS__");
-    expect(themeScript).toContain('light: "#16a34a"');
-    expect(themeScript).toContain('dark: "#005a2b"');
+    expect(themeScript).toContain('light: "#206358"');
+    expect(themeScript).toContain('dark: "#1c514a"');
     expect(themeInit).toContain("window.__BESLISMODEL_THEME_TOKENS__");
-    expect(themeInit).not.toContain("#16a34a");
-    expect(themeInit).not.toContain("#005a2b");
+    expect(themeInit).not.toContain("#206358");
+    expect(themeInit).not.toContain("#1c514a");
     expect(index).toContain('src="/theme-tokens.js"');
     expect(index.indexOf('src="/theme-tokens.js"')).toBeLessThan(
       index.indexOf('src="/theme-init.js"'),

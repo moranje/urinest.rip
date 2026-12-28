@@ -29,6 +29,10 @@ const icons = {
     filled: false,
     paths: ["M22 12h-4l-3 9L9 3l-3 9H2"],
   },
+  "arrow-right": {
+    filled: false,
+    paths: ["M5 12h14", "m12 5 7 7-7 7"],
+  },
   "arrow-left": {
     filled: false,
     paths: ["M19 12H5", "m12 19-7-7 7-7"],

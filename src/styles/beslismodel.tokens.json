@@ -21,12 +21,12 @@
       ],
       "theme": {
         "backgroundColor": {
-          "dark": "#1a1c1e",
-          "light": "#fcfcff"
+          "dark": "#142020",
+          "light": "#f3f7f5"
         },
         "themeColor": {
-          "dark": "#005a2b",
-          "light": "#16a34a"
+          "dark": "#1c514a",
+          "light": "#206358"
         }
       }
     }
@@ -41,14 +41,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-10",
-                  "cssValue": "#052e16"
+                  "cssValue": "#102f2c"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0.0196, 0.1804, 0.0863],
-                "hex": "#052e16"
+                "components": [0.0627, 0.1843, 0.1725],
+                "hex": "#102f2c"
               }
             },
             "20": {
@@ -56,14 +56,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-20",
-                  "cssValue": "#003d1a"
+                  "cssValue": "#153d38"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0, 0.2392, 0.102],
-                "hex": "#003d1a"
+                "components": [0.0824, 0.2392, 0.2196],
+                "hex": "#153d38"
               }
             },
             "30": {
@@ -71,14 +71,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-30",
-                  "cssValue": "#005a2b"
+                  "cssValue": "#1c514a"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0, 0.3529, 0.1686],
-                "hex": "#005a2b"
+                "components": [0.1098, 0.3176, 0.2902],
+                "hex": "#1c514a"
               }
             },
             "40": {
@@ -86,14 +86,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-40",
-                  "cssValue": "#16a34a"
+                  "cssValue": "#206358"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0.0863, 0.6392, 0.2902],
-                "hex": "#16a34a"
+                "components": [0.1255, 0.3882, 0.3451],
+                "hex": "#206358"
               }
             },
             "80": {
@@ -101,14 +101,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-80",
-                  "cssValue": "#86efac"
+                  "cssValue": "#94cebf"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0.5255, 0.9373, 0.6745],
-                "hex": "#86efac"
+                "components": [0.5804, 0.8078, 0.749],
+                "hex": "#94cebf"
               }
             },
             "90": {
@@ -116,14 +116,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-clinical-green-90",
-                  "cssValue": "#dcfce7"
+                  "cssValue": "#dceee8"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0.8627, 0.9882, 0.9059],
-                "hex": "#dcfce7"
+                "components": [0.8627, 0.9333, 0.9098],
+                "hex": "#dceee8"
               }
             }
           }
@@ -134,14 +134,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-10",
-                "cssValue": "#101c2b"
+                "cssValue": "#122a2c"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.0627, 0.1098, 0.1686],
-              "hex": "#101c2b"
+              "components": [0.0706, 0.1647, 0.1725],
+              "hex": "#122a2c"
             }
           },
           "20": {
@@ -149,14 +149,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-20",
-                "cssValue": "#253140"
+                "cssValue": "#233c3d"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.1451, 0.1922, 0.251],
-              "hex": "#253140"
+              "components": [0.1373, 0.2353, 0.2392],
+              "hex": "#233c3d"
             }
           },
           "30": {
@@ -164,14 +164,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-30",
-                "cssValue": "#3b4858"
+                "cssValue": "#344d50"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.2314, 0.2824, 0.3451],
-              "hex": "#3b4858"
+              "components": [0.2039, 0.302, 0.3137],
+              "hex": "#344d50"
             }
           },
           "40": {
@@ -179,14 +179,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-40",
-                "cssValue": "#535f70"
+                "cssValue": "#486268"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.3255, 0.3725, 0.4392],
-              "hex": "#535f70"
+              "components": [0.2824, 0.3843, 0.4078],
+              "hex": "#486268"
             }
           },
           "80": {
@@ -194,14 +194,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-80",
-                "cssValue": "#bbc7db"
+                "cssValue": "#acc7c5"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.7333, 0.7804, 0.8588],
-              "hex": "#bbc7db"
+              "components": [0.6745, 0.7804, 0.7725],
+              "hex": "#acc7c5"
             }
           },
           "90": {
@@ -209,14 +209,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-secondary-90",
-                "cssValue": "#d7e3f7"
+                "cssValue": "#d6e8e7"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.8431, 0.8902, 0.9686],
-              "hex": "#d7e3f7"
+              "components": [0.8392, 0.9098, 0.9059],
+              "hex": "#d6e8e7"
             }
           }
         },
@@ -502,14 +502,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-4",
-                "cssValue": "#0c0e11"
+                "cssValue": "#0f1919"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.0471, 0.0549, 0.0667],
-              "hex": "#0c0e11"
+              "components": [0.0588, 0.098, 0.098],
+              "hex": "#0f1919"
             }
           },
           "6": {
@@ -517,14 +517,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-6",
-                "cssValue": "#1a1c1e"
+                "cssValue": "#142020"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.102, 0.1098, 0.1176],
-              "hex": "#1a1c1e"
+              "components": [0.0784, 0.1255, 0.1255],
+              "hex": "#142020"
             }
           },
           "8": {
@@ -532,14 +532,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-8",
-                "cssValue": "#1c1e21"
+                "cssValue": "#1a2929"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.1098, 0.1176, 0.1294],
-              "hex": "#1c1e21"
+              "components": [0.102, 0.1608, 0.1608],
+              "hex": "#1a2929"
             }
           },
           "10": {
@@ -547,14 +547,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-10",
-                "cssValue": "#2f3033"
+                "cssValue": "#273635"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.1843, 0.1882, 0.2],
-              "hex": "#2f3033"
+              "components": [0.1529, 0.2118, 0.2078],
+              "hex": "#273635"
             }
           },
           "12": {
@@ -562,14 +562,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-12",
-                "cssValue": "#202225"
+                "cssValue": "#1e2e2e"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.1255, 0.1333, 0.1451],
-              "hex": "#202225"
+              "components": [0.1176, 0.1804, 0.1804],
+              "hex": "#1e2e2e"
             }
           },
           "17": {
@@ -577,14 +577,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-17",
-                "cssValue": "#2a2c30"
+                "cssValue": "#273939"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.1647, 0.1725, 0.1882],
-              "hex": "#2a2c30"
+              "components": [0.1529, 0.2235, 0.2235],
+              "hex": "#273939"
             }
           },
           "22": {
@@ -592,14 +592,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-22",
-                "cssValue": "#353739"
+                "cssValue": "#334645"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.2078, 0.2157, 0.2235],
-              "hex": "#353739"
+              "components": [0.2, 0.2745, 0.2706],
+              "hex": "#334645"
             }
           },
           "90": {
@@ -607,14 +607,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-90",
-                "cssValue": "#e2e2e6"
+                "cssValue": "#e4eeeb"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.8863, 0.8863, 0.902],
-              "hex": "#e2e2e6"
+              "components": [0.8941, 0.9333, 0.9216],
+              "hex": "#e4eeeb"
             }
           },
           "93": {
@@ -622,14 +622,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-93",
-                "cssValue": "#eaedf3"
+                "cssValue": "#e5edea"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.9176, 0.9294, 0.9529],
-              "hex": "#eaedf3"
+              "components": [0.898, 0.9294, 0.9176],
+              "hex": "#e5edea"
             }
           },
           "95": {
@@ -637,14 +637,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-95",
-                "cssValue": "#f0f3f7"
+                "cssValue": "#edf3f1"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.9412, 0.9529, 0.9686],
-              "hex": "#f0f3f7"
+              "components": [0.9294, 0.9529, 0.9451],
+              "hex": "#edf3f1"
             }
           },
           "96": {
@@ -652,14 +652,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-96",
-                "cssValue": "#f1f0f4"
+                "cssValue": "#f1f5f3"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.9451, 0.9412, 0.9569],
-              "hex": "#f1f0f4"
+              "components": [0.9451, 0.9608, 0.9529],
+              "hex": "#f1f5f3"
             }
           },
           "97": {
@@ -667,14 +667,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-97",
-                "cssValue": "#f6f8fb"
+                "cssValue": "#f4f8f6"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.9647, 0.9725, 0.9843],
-              "hex": "#f6f8fb"
+              "components": [0.9569, 0.9725, 0.9647],
+              "hex": "#f4f8f6"
             }
           },
           "98": {
@@ -682,14 +682,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-neutral-98",
-                "cssValue": "#fcfcff"
+                "cssValue": "#f3f7f5"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.9882, 0.9882, 1],
-              "hex": "#fcfcff"
+              "components": [0.9529, 0.9686, 0.9608],
+              "hex": "#f3f7f5"
             }
           }
         },
@@ -699,14 +699,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-outline-40",
-                "cssValue": "#73777f"
+                "cssValue": "#687e79"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.451, 0.4667, 0.498],
-              "hex": "#73777f"
+              "components": [0.4078, 0.4941, 0.4745],
+              "hex": "#687e79"
             }
           },
           "50": {
@@ -714,14 +714,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-outline-50",
-                "cssValue": "#8d9199"
+                "cssValue": "#8ca09c"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.5529, 0.5686, 0.6],
-              "hex": "#8d9199"
+              "components": [0.549, 0.6275, 0.6118],
+              "hex": "#8ca09c"
             }
           },
           "80": {
@@ -729,14 +729,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-outline-80",
-                "cssValue": "#c3c7cf"
+                "cssValue": "#c1cfca"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.7647, 0.7804, 0.8118],
-              "hex": "#c3c7cf"
+              "components": [0.7569, 0.8118, 0.7922],
+              "hex": "#c1cfca"
             }
           },
           "87": {
@@ -744,14 +744,14 @@
             "$extensions": {
               "wtf.oranje.beslismodel": {
                 "cssName": "--md-ref-palette-outline-87",
-                "cssValue": "#dfe2eb"
+                "cssValue": "#dbe5e1"
               }
             },
             "$type": "color",
             "$value": {
               "colorSpace": "srgb",
-              "components": [0.8745, 0.8863, 0.9216],
-              "hex": "#dfe2eb"
+              "components": [0.8588, 0.898, 0.8824],
+              "hex": "#dbe5e1"
             }
           },
           "variant": {
@@ -760,14 +760,14 @@
               "$extensions": {
                 "wtf.oranje.beslismodel": {
                   "cssName": "--md-ref-palette-outline-variant-dark",
-                  "cssValue": "#43474e"
+                  "cssValue": "#3c514e"
                 }
               },
               "$type": "color",
               "$value": {
                 "colorSpace": "srgb",
-                "components": [0.2627, 0.2784, 0.3059],
-                "hex": "#43474e"
+                "components": [0.2353, 0.3176, 0.3059],
+                "hex": "#3c514e"
               }
             }
           }

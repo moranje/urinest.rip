@@ -16,7 +16,10 @@
       @focusout="emit('scheduleClose')"
     >
       <!-- eslint-disable vue/no-v-html -- sanitized Markdown from compiled YAML -->
-      <div v-html="html" />
+      <div class="info-popover__body">
+        <strong class="info-popover__heading">Toelichting</strong>
+        <div v-html="html" />
+      </div>
       <!-- eslint-enable vue/no-v-html -->
       <IconButton
         class="info-popover__close-action"
@@ -66,28 +69,57 @@ watch(
 
 <style scoped>
 .info-popover {
-  width: max-content;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
   max-width: 300px;
   max-height: 300px;
-  padding: var(--spacing-md) calc(var(--spacing-md) + var(--min-touch-target)) var(--spacing-md)
-    var(--spacing-md);
+  padding: var(--spacing-xs);
+  border: 1px solid var(--panel-line);
+  overscroll-behavior: contain;
   border-radius: var(--md-sys-shape-corner-medium);
-  background-color: var(--md-sys-color-surface);
-  box-shadow: var(--md-sys-elevation-3);
+  background-color: var(--panel-surface, var(--md-sys-color-surface));
+  box-shadow: var(--panel-raised), var(--md-sys-elevation-2);
   color: var(--md-sys-color-on-surface);
   font: var(--md-sys-typescale-body-small);
   opacity: 0;
-  overflow-y: auto;
+  overflow: hidden;
   pointer-events: auto;
   text-align: left;
-  transition: opacity var(--motion-duration-medium) var(--motion-easing-standard);
+  line-height: 1.55;
   visibility: hidden;
   z-index: 1000;
 }
 
 .info-popover__close-action {
-  position: absolute;
-  top: var(--spacing-xs);
-  right: var(--spacing-xs);
+  align-self: start;
+}
+.info-popover__body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 0.65rem 0.1rem 0.7rem 0.8rem;
+}
+.info-popover__heading {
+  display: block;
+  color: var(--md-sys-color-primary);
+  font-weight: 650;
+  margin-bottom: var(--spacing-xs);
+}
+.info-popover__body :deep(p) {
+  margin: 0;
+}
+.info-popover__body :deep(p + p) {
+  margin-top: var(--spacing-sm);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .info-popover {
+    animation: reveal-detail 160ms var(--motion-easing-out);
+  }
+}
+@keyframes reveal-detail {
+  from {
+    transform: translateY(3px) scale(0.985);
+  }
 }
 </style>

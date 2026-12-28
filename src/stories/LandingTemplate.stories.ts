@@ -52,7 +52,7 @@ const secondaryItems: BeslismodelLandingMenuSource[] = [
     title: "Bacteriurie",
     description: "Diagnose en behandeling",
     metadata: {
-      landingDescription: "Diagnose & behandeling",
+      landingDescription: "Klachten en alarmsignalen",
       landingOrder: 100,
       landingSection: "secondary",
     },
@@ -70,9 +70,9 @@ const secondaryItems: BeslismodelLandingMenuSource[] = [
   {
     id: "hematurie",
     title: "Hematurie",
-    description: "Beoordeling hematurie",
+    description: "Bij volwassenen",
     metadata: {
-      landingDescription: "Beoordeling hematurie",
+      landingDescription: "Bij volwassenen",
       landingOrder: 120,
       landingSection: "secondary",
     },

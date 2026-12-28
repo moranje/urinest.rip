@@ -18,12 +18,12 @@ describe("ContraindicationGate", () => {
       },
     });
 
-    expect(wrapper.get(".section-title").text()).toBe("Controleer Contra-indicaties");
+    expect(wrapper.get(".section-title").text()).toBe("Contra-indicaties uitsluiten");
     expect(wrapper.find(".treatment-section").exists()).toBe(false);
     expect(wrapper.get(".notice__title").text()).toBe("Controle nodig");
     expect(wrapper.get(".notice").classes()).not.toContain("result-section");
     expect(wrapper.get(".notice").text()).toContain(
-      "Controleer alle contra-indicaties voordat behandeling wordt getoond.",
+      "Vink alleen aan wat je hebt uitgesloten. Bij twijfel of een contra-indicatie kies je geen standaardbehandeling.",
     );
     expect(wrapper.get(".sr-only").text()).toBe(
       "Behandeling verborgen tot alle contra-indicaties zijn gecontroleerd.",
@@ -71,7 +71,7 @@ describe("ContraindicationGate", () => {
     });
 
     expect(wrapper.get(".notice").text()).toContain(
-      "Controleer alle contra-indicaties voordat behandeling wordt getoond.",
+      "Vink alleen aan wat je hebt uitgesloten. Bij twijfel of een contra-indicatie kies je geen standaardbehandeling.",
     );
     expect(wrapper.get<HTMLInputElement>(".checkbox-field__control").element.checked).toBe(false);
   });

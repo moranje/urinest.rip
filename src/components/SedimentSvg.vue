@@ -1,152 +1,95 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hover?: boolean;
-    touch?: boolean;
-  }>(),
-  {
-    hover: false,
-    touch: false,
-  },
-);
+import LabPaint from "./LabPaint.vue";
+defineProps<{ hover?: boolean; touch?: boolean }>();
 </script>
-
 <template>
   <svg
-    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 220 156"
+    aria-hidden="true"
+    focusable="false"
+    class="lab-art"
+    data-plate="scope"
+    :class="{ engaged: hover || touch }"
     fill="none"
-    viewBox="0 0 160 250"
-    :class="{ sediment: true, hover: props.hover, touch: props.touch }"
+    stroke="var(--ink)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   >
-    <!-- Background Frame Outline -->
-    <g
-      class="microscope"
-      stroke="currentColor"
-      stroke-width="4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <!-- Base -->
-      <path
-        d="M 20 230 L 140 230 L 120 200 L 40 200 Z"
-        fill="var(--md-sys-color-surface-container-low)"
-      />
-      <!-- Arm -->
-      <path
-        d="M 110 200 C 130 180, 140 100, 110 50 L 90 70 C 110 100, 100 160, 80 180 Z"
-        fill="var(--md-sys-color-surface-container)"
-      />
-      <!-- Eyepiece Tube -->
-      <rect
-        x="50"
-        y="20"
-        width="30"
-        height="60"
-        rx="4"
-        transform="rotate(-30 65 50)"
-        fill="var(--md-sys-color-surface-container-high)"
-      />
-      <!-- Stage -->
-      <path d="M 40 140 L 90 140" stroke-width="6" />
+    <LabPaint id="scope" />
+
+    <path d="M75 132H159L169 140V144H55V140L65 132Z" fill="url(#scope-wash)" />
+    <path d="M56 140H168M62 145H77M145 145H162" />
+    <path d="M77 130V124H105V130M82 124V118H100V124" fill="var(--steel)" />
+    <path d="M81 121H102" stroke="var(--muted)" />
+    <path
+      d="M122 44C177 59 173 110 147 132H118L125 124C151 104 149 73 113 61Z"
+      fill="url(#scope-wash)"
+    />
+    <path
+      d="M125 48C175 63 167 109 145 129H136C156 104 163 73 125 48Z"
+      fill="url(#scope-hatch)"
+      stroke-width=".7"
+    />
+    <path d="M127 122H151M135 115H153" stroke-width=".75" stroke="var(--muted)" />
+    <path d="M113 100H138V113H113Z" fill="var(--steel)" />
+    <path d="M53 98H131V102H53Z" fill="var(--enamel)" />
+    <path d="M84 103H100V109H84ZM87 109V112H97V109" fill="url(#scope-glass)" />
+    <path d="M65 95H109M74 98L78 91H84" stroke="var(--muted)" />
+    <path d="M105 67L90 95" stroke="var(--accent)" stroke-width=".9" stroke-dasharray="2 3" />
+    <g class="objective">
+      <g transform="translate(103 52) rotate(34)">
+        <rect x="-7" y="-49" width="14" height="27" fill="url(#scope-glass)" />
+        <rect x="-9" y="-50" width="18" height="9" fill="var(--ink)" />
+        <path d="M-9-43H9" stroke="var(--paper)" stroke-width=".75" />
+        <rect x="-10" y="-28" width="20" height="7" fill="url(#scope-glass)" />
+        <rect x="-14" y="-22" width="28" height="40" rx="1" fill="url(#scope-wash)" />
+        <path d="M7-20H12V15H7Z" fill="url(#scope-hatch)" stroke="none" />
+        <path d="M-14-17H14M-14 12H14M-14 15H14" stroke-width=".8" />
+        <path d="M-11-12V4M-8-12V-2" stroke="var(--muted)" stroke-width=".75" />
+        <rect x="-18" y="18" width="36" height="5" rx="1" fill="var(--enamel)" />
+        <g
+          v-for="(len, i) in [13, 21, 15]"
+          :key="i"
+          :transform="'translate(' + (i * 12 - 12) + ' 24)'"
+        >
+          <path
+            :d="'M-4 0H4V' + (len - 4) + 'L2 ' + len + 'H-2L-4 ' + (len - 4) + 'Z'"
+            fill="url(#scope-glass)"
+          />
+          <path d="M-4 3H4V6H-4Z" fill="var(--brass)" stroke-width=".75" />
+        </g>
+      </g>
     </g>
-
-    <!-- Glowing illumination elements (animates on hover) -->
-    <g
-      class="illumination"
-      stroke="currentColor"
-      stroke-width="3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <!-- Objective lens -->
-      <rect x="50" y="90" width="16" height="20" rx="2" class="lens" />
-      <rect x="70" y="95" width="12" height="15" rx="2" class="lens secondary" />
-
-      <!-- Slide -->
-      <rect x="45" y="130" width="40" height="6" rx="2" class="slide test-positive" />
-
-      <!-- Light Source Base (lamp) -->
-      <path d="M 50 190 Q 65 170 80 190" stroke-width="5" class="lamp test-positive" />
-
-      <!-- Light Beams -->
-      <path
-        d="M 65 180 L 55 140 M 65 180 L 75 140"
-        stroke-width="2"
-        stroke-dasharray="4 4"
-        class="beam test-positive"
-      />
-    </g>
+    <circle cx="124" cy="54" r="13" fill="url(#scope-wash)" />
+    <circle
+      cx="124"
+      cy="54"
+      r="10"
+      stroke="var(--muted)"
+      stroke-dasharray=".9 1.8"
+      stroke-width="2.8"
+    />
+    <circle cx="124" cy="54" r="7" fill="var(--brass)" />
+    <path class="wheel" d="M124 49V54" stroke="var(--paper)" stroke-width="1.5" />
+    <circle cx="143" cy="97" r="8" fill="url(#scope-wash)" />
+    <circle cx="143" cy="97" r="5" fill="url(#scope-hatch)" />
   </svg>
 </template>
-
 <style scoped>
-.sediment {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  color: var(--md-sys-color-outline);
-}
-
-.illumination .lens,
-.illumination .slide,
-.illumination .lamp {
-  fill: var(--md-sys-color-surface);
-  transition:
-    fill 0.8s var(--motion-easing-standard),
-    stroke 0.8s var(--motion-easing-standard);
-}
-
-.illumination .beam {
-  stroke: transparent;
-  transition: stroke 0.8s var(--motion-easing-standard);
-}
-
-/* Base colors for inactive state */
-@media screen and (hover: none) {
-  .sediment:not(.touch) .test-positive {
-    fill: var(--md-sys-color-surface-container-highest);
-    stroke: var(--md-sys-color-outline);
+@media (prefers-reduced-motion: no-preference) {
+  .objective,
+  .wheel {
+    transition: transform 0.65s var(--motion-easing-out);
   }
-}
-@media screen and (hover: hover) {
-  .sediment:not(.hover) .test-positive {
-    fill: var(--md-sys-color-surface-container-highest);
-    stroke: var(--md-sys-color-outline);
+  .wheel {
+    transform-origin: 124px 54px;
   }
-}
-
-/* Animations */
-@keyframes power-on-fill {
-  0% {
-    fill: var(--md-sys-color-surface);
+  .engaged .wheel {
+    transform: rotate(95deg);
   }
-  50% {
-    fill: var(--md-sys-color-tertiary-container);
-    stroke: var(--md-sys-color-tertiary);
+  .engaged .objective {
+    transform: translate(-1px, 2px);
   }
-  100% {
-    fill: var(--md-sys-color-primary-container);
-    stroke: var(--md-sys-color-primary);
-  }
-}
-
-@keyframes power-on-stroke {
-  0% {
-    stroke: transparent;
-  }
-  100% {
-    stroke: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
-  }
-}
-
-.sediment.hover .test-positive,
-.sediment.touch .test-positive {
-  animation: power-on-fill 1.5s var(--motion-easing-standard) forwards;
-}
-
-.sediment.hover .beam,
-.sediment.touch .beam {
-  animation: power-on-stroke 1.5s var(--motion-easing-standard) forwards;
 }
 </style>

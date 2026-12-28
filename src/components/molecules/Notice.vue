@@ -59,11 +59,11 @@ const ariaLive = computed(() => {
   --notice-accent-width: 4px;
   --notice-bg: var(--md-sys-color-surface-container-low);
   --notice-fg: var(--md-sys-color-on-surface);
-  --notice-padding-block: clamp(24px, 4vw, 36px);
-  --notice-padding-inline: clamp(32px, 5vw, 48px);
+  --notice-padding-block: clamp(16px, 2.5vw, 24px);
+  --notice-padding-inline: clamp(20px, 3vw, 28px);
 
   display: grid;
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm);
   padding-block: var(--notice-padding-block);
   padding-inline: var(--notice-padding-inline);
   border-radius: var(--md-sys-shape-corner-medium);
@@ -77,13 +77,15 @@ const ariaLive = computed(() => {
 .notice__header {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
   color: var(--notice-accent);
 }
 
 .notice__title {
   margin: 0;
   font: var(--md-sys-typescale-title-medium);
+  font-weight: 640;
+  letter-spacing: -0.012em;
 }
 
 .notice__body {
@@ -142,8 +144,8 @@ const ariaLive = computed(() => {
 
 @media (max-width: 599.98px) {
   .notice {
-    --notice-padding-block: var(--spacing-lg);
-    --notice-padding-inline: clamp(24px, 7vw, 32px);
+    --notice-padding-block: var(--spacing-md);
+    --notice-padding-inline: 1.25rem;
   }
 }
 

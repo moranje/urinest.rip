@@ -3,6 +3,15 @@
 @import "./tokens.css" layer(tokens);
 @import "./motion.css" layer(utilities);
 
+/* @fontsource-variable/inter 6.0.1, SIL OFL 1.1. See public/fonts/Inter-LICENSE.txt. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 /* Loading indicator */
 .app-loading {
   position: fixed;

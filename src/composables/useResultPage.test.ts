@@ -134,16 +134,11 @@ describe("useResultPage", () => {
 
     expect(wrapper.get('[data-testid="title"]').text()).toBe("");
     expect(wrapper.get('[data-testid="error"]').text()).toBe(
-      'Resultaat "missing" niet gevonden. Doorzochte vragenlijsten: strip',
+      "Controleer de link of start de vragenlijst opnieuw.",
     );
     expect(handleError).toHaveBeenCalledWith(
-      new Error("Result key not found: missing"),
+      new Error("Result key not found"),
       "result-page:key-not-found",
-      {
-        availableKeys: ["first", "second"],
-        questionnaires: ["strip"],
-        resultKey: "missing",
-      },
     );
     wrapper.unmount();
   });
@@ -162,9 +157,7 @@ describe("useResultPage", () => {
 
     expect(wrapper.get('[data-testid="title"]').text()).toBe("");
     expect(wrapper.get('[data-testid="error"]').text()).toBe("Kon vragenlijstgegevens niet laden");
-    expect(handleError).toHaveBeenCalledWith(loadError, "result-page:load-data", {
-      resultKey: "first",
-    });
+    expect(handleError).toHaveBeenCalledWith(loadError, "result-page:load-data");
     wrapper.unmount();
   });
 });

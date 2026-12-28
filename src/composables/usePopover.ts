@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { getCurrentScope, onScopeDispose, ref } from "vue";
 import type { PopoverStyle, QuestionOption } from "../types";
 
 export function usePopover() {
@@ -10,7 +10,9 @@ export function usePopover() {
   let focusRestoreTarget: HTMLElement | null = null;
   let ignoredFocusTarget: HTMLElement | null = null;
 
+  let anchor: HTMLElement | null = null;
   const showPopover = (option: QuestionOption, event: MouseEvent | FocusEvent): void => {
+    if (event.type === "mouseenter" && popoverShouldFocus.value) return;
     if (hidePopoverTimeout) clearTimeout(hidePopoverTimeout);
     const target = event.currentTarget as HTMLElement;
     if (event.type === "focus" && target === ignoredFocusTarget) {
@@ -20,10 +22,16 @@ export function usePopover() {
     const shouldManageFocus = event.type === "click";
     popoverShouldFocus.value = shouldManageFocus;
     if (shouldManageFocus) focusRestoreTarget = target;
-    const rect = target.getBoundingClientRect();
+    anchor = target;
     activePopoverOptionId.value = option.id;
     popoverDescription.value = option.description || "";
 
+    positionPopover();
+  };
+
+  function positionPopover(): void {
+    if (!anchor) return;
+    const rect = anchor.getBoundingClientRect();
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const margin = 16;
@@ -35,8 +43,7 @@ export function usePopover() {
 
     const spaceBelow = Math.max(0, windowHeight - margin - rect.bottom - gap);
     const spaceAbove = Math.max(0, rect.top - gap - margin);
-    const minimumUsefulHeight = Math.min(preferredMaxHeight, 120);
-    const opensBelow = spaceBelow >= minimumUsefulHeight || spaceBelow >= spaceAbove;
+    const opensBelow = spaceBelow >= Math.min(200, preferredMaxHeight) || spaceBelow >= spaceAbove;
     const placementSpace = opensBelow ? spaceBelow : spaceAbove;
     const popoverMaxHeight = Math.max(48, Math.min(preferredMaxHeight, placementSpace));
 
@@ -48,15 +55,29 @@ export function usePopover() {
       maxHeight: `${popoverMaxHeight}px`,
     };
 
-    if (opensBelow) {
+    if (placementSpace < 80) {
+      style.maxHeight = `${preferredMaxHeight}px`;
+      style.top = `${margin}px`;
+    } else if (opensBelow) {
       style.top = `${Math.max(
         margin,
         Math.min(rect.bottom + gap, windowHeight - margin - popoverMaxHeight),
       )}px`;
     } else {
-      style.top = `${Math.max(margin, rect.top - gap - popoverMaxHeight)}px`;
+      // Anchor by the actual bottom edge so short notes sit next to the button.
+      style.bottom = `${Math.max(margin, Math.min(windowHeight - rect.top + gap, windowHeight - margin - popoverMaxHeight))}px`;
     }
 
+    // Use the outer margin on wide desktops so every answer remains readable.
+    const card = anchor.closest?.(".question-panel")?.getBoundingClientRect();
+    if (card && card.right + margin * 2 + popoverWidth <= windowWidth) {
+      style.left = `${card.right + margin}px`;
+      style.top = `${Math.max(margin, Math.min(rect.top, windowHeight - margin - preferredMaxHeight))}px`;
+      delete style.bottom;
+      style.maxHeight = `${preferredMaxHeight}px`;
+      popoverStyle.value = style;
+      return;
+    }
     const iconCenter = rect.left + rect.width / 2;
     let left = iconCenter - popoverWidth / 2;
     if (left + popoverWidth > windowWidth - margin) {
@@ -68,7 +89,7 @@ export function usePopover() {
     style.left = `${left}px`;
 
     popoverStyle.value = style;
-  };
+  }
 
   const closePopover = (): void => {
     if (hidePopoverTimeout) {
@@ -76,6 +97,7 @@ export function usePopover() {
       hidePopoverTimeout = null;
     }
     const target = popoverShouldFocus.value ? focusRestoreTarget : null;
+    anchor = null;
     activePopoverOptionId.value = null;
     popoverShouldFocus.value = false;
     popoverStyle.value.visibility = "hidden";
@@ -97,6 +119,7 @@ export function usePopover() {
   const schedulePopoverClose = (): void => {
     if (hidePopoverTimeout) clearTimeout(hidePopoverTimeout);
     hidePopoverTimeout = setTimeout(() => {
+      if (popoverShouldFocus.value && document.activeElement?.closest(".info-popover")) return;
       closePopover();
     }, 300);
   };
@@ -108,6 +131,25 @@ export function usePopover() {
       showPopover(option, event);
     }
   };
+
+  if (getCurrentScope() && typeof window !== "undefined") {
+    const followAnchor = (event: Event) => {
+      if (!anchor || (event.target instanceof Element && event.target.closest(".info-popover")))
+        return;
+      if (!anchor.isConnected) {
+        closePopover();
+        return;
+      }
+      positionPopover();
+    };
+    window.addEventListener("resize", followAnchor);
+    window.addEventListener("scroll", followAnchor, true);
+    onScopeDispose(() => {
+      cancelPopoverClose();
+      window.removeEventListener("resize", followAnchor);
+      window.removeEventListener("scroll", followAnchor, true);
+    });
+  }
 
   return {
     activePopoverOptionId,

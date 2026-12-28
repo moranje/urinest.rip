@@ -36,29 +36,35 @@
         <ResultSectionList :result="result">
           <template #after-additional>
             <ContraindicationGate
+              ref="gate"
               :contraindications="result.contraindications"
               :treatment="result.treatment"
             />
           </template>
 
           <DocumentationCopyPanel
+            v-if="!result.contraindications?.length || gate?.allChecked"
             :text="documentation"
             @copied="emit('documentationCopied')"
             @error="emit('documentationError', $event)"
           />
         </ResultSectionList>
+        <slot name="assessment" />
       </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import ContraindicationGate from "../organisms/ContraindicationGate.vue";
 import DocumentationCopyPanel from "../organisms/DocumentationCopyPanel.vue";
 import ResultSectionList from "../organisms/ResultSectionList.vue";
 import Notice from "../molecules/Notice.vue";
 import Skeleton from "../primitives/Skeleton.vue";
 import type { ResultData } from "../../types";
+
+const gate = useTemplateRef<InstanceType<typeof ContraindicationGate>>("gate");
 
 withDefaults(
   defineProps<{
@@ -100,11 +106,22 @@ const emit = defineEmits<{
 
 .result-template__content {
   width: 100%;
-  max-width: 100%;
+  max-width: 45rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4cqi, 2rem);
+  background: var(--panel-surface);
+  border-radius: 1.25rem;
+  box-shadow: var(--panel-shadow);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-lg);
+  animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
+}
+
+.result-template__content[aria-busy="true"] {
+  animation-delay: 120ms;
+  animation-fill-mode: backwards;
 }
 
 .result-template__section {
@@ -115,46 +132,8 @@ const emit = defineEmits<{
   width: 100%;
 }
 
-.result-template__content > * {
-  opacity: 0;
-  animation: motion-enter-up var(--motion-duration-enter) var(--motion-easing-out) forwards;
-}
-
-.result-template__content > *:nth-child(1) {
-  animation-delay: 30ms;
-}
-
-.result-template__content > *:nth-child(2) {
-  animation-delay: 60ms;
-}
-
-.result-template__content > *:nth-child(3) {
-  animation-delay: 90ms;
-}
-
-.result-template__content > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-.result-template__content > *:nth-child(5) {
-  animation-delay: 150ms;
-}
-
-.result-template__content > *:nth-child(6) {
-  animation-delay: 180ms;
-}
-
-.result-template__content > *:nth-child(7) {
-  animation-delay: 210ms;
-}
-
-.result-template__content > *:nth-child(8) {
-  animation-delay: 240ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .result-template__content > * {
-    opacity: 1;
+  .result-template__content {
     animation: none;
   }
 }
@@ -165,7 +144,29 @@ const emit = defineEmits<{
   }
 
   .result-template__content {
-    gap: var(--spacing-sm);
+    gap: var(--spacing-md);
   }
+}
+
+.result-template__content :deep(.section-title) {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+}
+.result-template__content :deep(.result-heading) {
+  font-size: clamp(1.45rem, 4cqi, 1.9rem);
+  font-weight: 670;
+  line-height: 1.23;
+  letter-spacing: -0.035em;
+}
+.result-template__content :deep(.result-section--title) {
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--panel-line);
+}
+.result-template__content :deep(.result-description) {
+  margin-top: var(--spacing-sm);
+}
+.result-template__content :deep(.sources-list li) {
+  min-inline-size: 0;
 }
 </style>

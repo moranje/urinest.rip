@@ -26,7 +26,7 @@
 
     <p v-if="multiSelect" class="choice-group__counter multi-counter" aria-live="polite">
       <span v-if="selectedCount === 0">Geen geselecteerd</span>
-      <span v-else>{{ selectedCount }} geselecteerd</span>
+      <span v-else :key="selectedCount">{{ selectedCount }} geselecteerd</span>
     </p>
 
     <Button
@@ -108,10 +108,10 @@ function focusSiblingOption(currentIndex: number, delta: number): void {
 <style scoped>
 .choice-group {
   display: flex;
-  flex: 1;
+  flex: none;
   flex-direction: column;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
+  gap: 0.75rem;
+  margin-bottom: 0;
 }
 
 .choice-group__counter {
@@ -124,12 +124,18 @@ function focusSiblingOption(currentIndex: number, delta: number): void {
 .choice-group__confirm {
   width: 100%;
   min-height: 56px;
-  margin-top: var(--spacing-lg);
+  margin-top: 0;
 }
 
 @media (max-width: 599.98px) {
   .choice-group {
     gap: var(--spacing-sm);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice-group__counter span {
+    display: inline-block;
+    animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
   }
 }
 </style>

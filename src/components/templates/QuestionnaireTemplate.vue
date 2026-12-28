@@ -36,6 +36,7 @@
           />
           <QuestionPanel
             v-else
+            :flow-title="flowTitle"
             :question="question"
             :step-description="stepDescription"
             :description-html="descriptionHtml"
@@ -91,6 +92,7 @@ import type { Answer, AnswerValue, PopoverStyle, Question, QuestionOption } from
 const props = withDefaults(
   defineProps<{
     isLoading: boolean;
+    flowTitle?: string;
     question?: Question | null;
     groupQuestions?: readonly Question[];
     groupAnswers?: Readonly<Record<string, Answer | undefined>>;
@@ -115,6 +117,7 @@ const props = withDefaults(
     popoverStyle?: PopoverStyle;
   }>(),
   {
+    flowTitle: "",
     question: null,
     groupQuestions: () => [],
     groupAnswers: () => ({}),
@@ -133,7 +136,7 @@ const props = withDefaults(
 const panelKey = computed(() =>
   props.isGroupedStep
     ? `group-${props.groupQuestions.map((question) => question.id).join("-")}`
-    : `question-${props.question?.id ?? "pending"}`,
+    : "question",
 );
 
 const emit = defineEmits<{
@@ -160,7 +163,7 @@ const emit = defineEmits<{
 
 .questionnaire-template__content {
   width: 100%;
-  max-width: var(--layout-content-max-width);
+  max-width: min(var(--layout-content-max-width), 47rem);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -212,26 +215,15 @@ const emit = defineEmits<{
   flex-direction: column;
 }
 
-.question-fade-enter-active {
-  transition:
-    opacity var(--motion-duration-enter) var(--motion-easing-out),
-    transform var(--motion-duration-enter) var(--motion-easing-out);
-}
-
-.question-fade-leave-active {
-  transition:
-    opacity var(--motion-duration-exit) var(--motion-easing-standard),
-    transform var(--motion-duration-exit) var(--motion-easing-standard);
-}
-
-.question-fade-enter-from {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.question-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
+/* Keep the toolbar mounted across answers. Only the changing content enters. */
+@media (prefers-reduced-motion: no-preference) {
+  .question-fade-enter-active {
+    animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
+  }
+  .questionnaire-template__pending,
+  .questionnaire-template__loading {
+    animation: motion-enter-up var(--motion-duration-short) var(--motion-easing-out) 120ms backwards;
+  }
 }
 
 @container questionnaire (max-width: 37.5rem) {
@@ -267,7 +259,7 @@ const emit = defineEmits<{
   }
 
   .questionnaire-template__loading {
-    max-width: var(--layout-content-max-width);
+    max-width: min(var(--layout-content-max-width), 47rem);
     margin: var(--spacing-xl) auto;
   }
 }

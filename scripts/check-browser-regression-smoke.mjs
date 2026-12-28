@@ -138,6 +138,26 @@ async function resetClientStorage(page) {
 }
 
 async function assertLandingGrid(page, baseUrl) {
+  for (const width of [320, 375, 390, 768]) {
+    await page.setViewport({ width, height: 812, deviceScaleFactor: 1 });
+    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".bm-landing-menu-grid__primary-item", { timeout: 10_000 });
+    const outside = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [
+        ...document.querySelectorAll(
+          ".app-header, .header-actions, .landing-template, main, .menu-item",
+        ),
+      ]
+        .filter((node) => {
+          const { left, right } = node.getBoundingClientRect();
+          return left < -1 || right > window.innerWidth + 1;
+        })
+        .map((node) => node.className);
+    });
+    assert(outside.length === 0, `[${width}px] Outside viewport: ${outside.join(", ")}`);
+  }
+
   const desktopViewports = [
     { width: 1280, height: 960 },
     { width: 1440, height: 1050 },
@@ -149,7 +169,8 @@ async function assertLandingGrid(page, baseUrl) {
     await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".bm-landing-menu-grid__primary-item", { timeout: 10_000 });
 
-    const grid = await page.evaluate(() => {
+    const grid = await page.evaluate(async () => {
+      await document.fonts.ready;
       const primary = document.querySelector(".bm-landing-menu-grid__primary");
       const items = [...document.querySelectorAll(".bm-landing-menu-grid__primary-item")];
       const style = primary ? getComputedStyle(primary) : null;
@@ -170,8 +191,18 @@ async function assertLandingGrid(page, baseUrl) {
       }
       rows.sort((a, b) => a.top - b.top);
 
+      const heading = document.querySelector(".bm-landing-menu-grid__secondary-heading");
+      const firstRowBottom = items[2].getBoundingClientRect().bottom;
+      // A long hint must not push the shortcut heading over the Dipslide card.
+      const hint = document.querySelector(".landing-template__secondary-description");
+      const original = hint.textContent;
+      hint.textContent = original + " bij een langere toelichting op deze bevinding";
+      const shortcutsClear = heading.getBoundingClientRect().top >= firstRowBottom;
+      hint.textContent = original;
+
       return {
         columns: style?.gridTemplateColumns.split(" ").filter(Boolean).length ?? 0,
+        shortcutsClear,
         count: items.length,
         rowCount: rows.length,
         rowSizes: rows.map((row) => row.items.length),
@@ -181,6 +212,7 @@ async function assertLandingGrid(page, baseUrl) {
     });
     const label = `${viewport.width}x${viewport.height}`;
 
+    assert(grid.shortcutsClear, `[${label}] Shortcuts overlap the first row`);
     assert(grid.count === 5, `[${label}] Expected 5 primary landing items, received ${grid.count}`);
     assert(
       grid.columns === 3,
@@ -213,10 +245,10 @@ function hexToRgbString(hex) {
 
 async function assertThemeModes(page, baseUrl) {
   const tokens = {
-    darkBackground: hexToRgbString("#1a1c1e"),
-    darkTheme: "#005a2b",
-    lightBackground: hexToRgbString("#fcfcff"),
-    lightTheme: "#16a34a",
+    darkBackground: hexToRgbString("#142020"),
+    darkTheme: "#1c514a",
+    lightBackground: hexToRgbString("#f3f7f5"),
+    lightTheme: "#206358",
   };
 
   async function loadTheme(colorScheme) {
@@ -288,6 +320,18 @@ async function assertReducedMotionRouteTransitions(page, baseUrl) {
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: preference }]);
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle0" });
     await page.waitForSelector('[aria-label="Over deze beslishulp"]', { timeout: 10_000 });
+    await page.waitForFunction(
+      () => document.querySelectorAll(".menu-image svg.lab-art").length === 5,
+    );
+    await page.hover('[data-art="culture"]');
+    await page.waitForSelector('[data-art="culture"] svg.engaged');
+    const lidMotion = await page.$eval('[data-art="culture"] .lid', (lid) =>
+      Number.parseFloat(getComputedStyle(lid).transitionDuration),
+    );
+    assert(
+      preference === "reduce" ? lidMotion < 0.001 : lidMotion > 0.1,
+      `Unexpected illustration motion for ${preference}: ${lidMotion}s`,
+    );
     await installViewTransitionCounter();
     await page.click('[aria-label="Over deze beslishulp"]');
     await page.waitForFunction(
@@ -352,7 +396,7 @@ async function expectQuestionPath(page, pathname, queryFragment, heading) {
 
 async function assertQuestionnaireNavigation(page, baseUrl) {
   await page.goto(`${baseUrl}/questionnaire/strip`, { waitUntil: "domcontentloaded" });
-  await expectHeading(page, "Nitriet test");
+  await expectHeading(page, "Wat toont de nitriettest?");
 
   const answerUi = await page.evaluate(() => {
     const px = (value) => Number.parseFloat(value || "0");
@@ -456,15 +500,19 @@ async function assertQuestionnaireNavigation(page, baseUrl) {
   );
 
   await page.goBack({ waitUntil: "domcontentloaded" });
-  await expectQuestionPath(page, "/questionnaire/strip", "q=q_strip_nitrite", "Nitriet test");
+  await expectQuestionPath(
+    page,
+    "/questionnaire/strip",
+    "q=q_strip_nitrite",
+    "Wat toont de nitriettest?",
+  );
   await expectChoiceSelected(page, "Positief");
-
 }
 
 async function assertQuestionnaireDeepBackStack(page, baseUrl) {
   await resetClientStorage(page);
   await page.goto(`${baseUrl}/questionnaire/strip`, { waitUntil: "domcontentloaded" });
-  await expectHeading(page, "Nitriet test");
+  await expectHeading(page, "Wat toont de nitriettest?");
 
   await clickChoice(page, "Positief");
   await expectQuestionPath(
@@ -487,7 +535,7 @@ async function assertQuestionnaireDeepBackStack(page, baseUrl) {
     page,
     "/questionnaire/bacteriurie",
     "q=q_bac_catheter",
-    "Heeft patiënt een urine katheter?",
+    "Heeft patiënt een verblijfskatheter?",
   );
 
   await clickChoice(page, "Nee");
@@ -503,7 +551,7 @@ async function assertQuestionnaireDeepBackStack(page, baseUrl) {
     page,
     "/questionnaire/bacteriurie",
     "q=q_bac_catheter",
-    "Heeft patiënt een urine katheter?",
+    "Heeft patiënt een verblijfskatheter?",
   );
   await expectChoiceSelected(page, "Nee");
 
@@ -526,7 +574,12 @@ async function assertQuestionnaireDeepBackStack(page, baseUrl) {
   await expectChoiceSelected(page, "Geen");
 
   await page.goBack({ waitUntil: "domcontentloaded" });
-  await expectQuestionPath(page, "/questionnaire/strip", "q=q_strip_nitrite", "Nitriet test");
+  await expectQuestionPath(
+    page,
+    "/questionnaire/strip",
+    "q=q_strip_nitrite",
+    "Wat toont de nitriettest?",
+  );
   await expectChoiceSelected(page, "Positief");
 
   await page.goForward({ waitUntil: "domcontentloaded" });
@@ -567,7 +620,7 @@ async function assertQuestionnaireDeepBackStack(page, baseUrl) {
 
 async function navigateToHealthyTreatmentQuestion(page, baseUrl) {
   await page.goto(`${baseUrl}/questionnaire/strip`, { waitUntil: "domcontentloaded" });
-  await expectHeading(page, "Nitriet test");
+  await expectHeading(page, "Wat toont de nitriettest?");
   await clickChoice(page, "Positief");
   await expectQuestionPath(
     page,
@@ -587,7 +640,7 @@ async function navigateToHealthyTreatmentQuestion(page, baseUrl) {
     page,
     "/questionnaire/bacteriurie",
     "q=q_bac_catheter",
-    "Heeft patiënt een urine katheter?",
+    "Heeft patiënt een verblijfskatheter?",
   );
   await clickChoice(page, "Nee");
   await expectQuestionPath(
@@ -596,6 +649,42 @@ async function navigateToHealthyTreatmentQuestion(page, baseUrl) {
     "q=q_bac_tx_local_healthy",
     "Welke behandeling kan patiënt krijgen?",
   );
+}
+
+async function assertPopoverSurface(page, baseUrl) {
+  await resetClientStorage(page);
+  for (const [width, theme] of [
+    [390, "light"],
+    [1024, "dark"],
+    [1500, "light"],
+  ]) {
+    await page.setViewport({ width, height: 840, deviceScaleFactor: 1 });
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: theme }]);
+    await page.goto(`${baseUrl}/questionnaire/bacteriurie`, { waitUntil: "domcontentloaded" });
+    await expectHeading(page, "Is er sprake van weefselinvasie?");
+    await page.click('[data-testid="choice-option-info"]');
+    await page.waitForSelector(".info-popover");
+    const state = await page.evaluate(() => {
+      const dialog = document.querySelector(".info-popover");
+      const style = getComputedStyle(dialog);
+      const panel = document.querySelector(".question-panel");
+      return {
+        background: style.backgroundColor,
+        card: getComputedStyle(panel).backgroundColor,
+        shadow: style.boxShadow,
+        clear: dialog.getBoundingClientRect().left > panel.getBoundingClientRect().right,
+      };
+    });
+    assert(
+      state.background === state.card &&
+        state.background !== "rgba(0, 0, 0, 0)" &&
+        state.shadow !== "none",
+      `Unreadable ${theme} popover: ${JSON.stringify(state)}`,
+    );
+    if (width === 1500) assert(state.clear, "Popover covers answers despite room to the right");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".info-popover", { hidden: true });
+  }
 }
 
 async function assertInfoPopoverViewportFit(page, baseUrl) {
@@ -1010,6 +1099,7 @@ async function run() {
       await assertReducedMotionRouteTransitions(page, baseUrl);
       await assertQuestionnaireNavigation(page, baseUrl);
       await assertQuestionnaireDeepBackStack(page, baseUrl);
+      await assertPopoverSurface(page, baseUrl);
       await assertInfoPopoverInteraction(page, baseUrl);
       await assertInfoPopoverViewportFit(page, baseUrl);
       await assertDirectResultRoute(page, baseUrl);

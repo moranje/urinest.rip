@@ -11,7 +11,7 @@
     @click="copy"
   >
     <template #leading>
-      <Icon name="copy" :size="iconSize" />
+      <Icon :key="state" :name="state === 'copied' ? 'check-circle' : 'copy'" :size="iconSize" />
     </template>
     {{ currentLabel }}
   </Button>
@@ -113,5 +113,16 @@ onUnmounted(() => {
 .copy-action--error {
   border-color: var(--md-sys-color-error);
   color: var(--md-sys-color-error);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy-action--copied :deep(svg) {
+    animation: confirm-copy var(--motion-duration-enter) var(--motion-easing-out);
+  }
+}
+@keyframes confirm-copy {
+  from {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
 }
 </style>

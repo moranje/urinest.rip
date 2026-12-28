@@ -32,6 +32,7 @@ const resultSectionListStub = {
 
 const contraindicationGateStub = {
   props: ["contraindications", "treatment"],
+  setup: () => ({ allChecked: true }),
   template: `
     <section
       class="contraindication-gate-stub"
@@ -113,8 +114,9 @@ describe("ResultTemplate", () => {
     expect(errorCss).not.toContain("border:");
   });
 
-  it("renders result content with contraindication and documentation slots", () => {
+  it("renders result content with contraindication and documentation slots", async () => {
     const wrapper = mountTemplate();
+    await wrapper.vm.$nextTick();
 
     expect(wrapper.get("section").attributes("aria-label")).toBe("Resultaat");
     expect(wrapper.find(".back-button").exists()).toBe(false);
@@ -130,8 +132,25 @@ describe("ResultTemplate", () => {
     );
   });
 
+  it("keeps EPD doses locked with treatment and resets on a new treatment", async () => {
+    const wrapper = mount(ResultTemplate, {
+      props: { isLoading: false, result, documentation: "Doseeradvies" },
+    });
+    const check = wrapper.get<HTMLInputElement>("input[type=checkbox]");
+    expect(wrapper.text()).not.toContain("Doseeradvies");
+    await check.setValue(true);
+    expect(wrapper.text()).toContain("Doseeradvies");
+    await check.setValue(false);
+    expect(wrapper.find(".documentation-section").exists()).toBe(false);
+    await check.setValue(true);
+    await wrapper.setProps({ result: { ...result, treatment: "Andere behandeling" } });
+    expect(wrapper.find(".documentation-section").exists()).toBe(false);
+    expect(wrapper.find(".treatment-section").exists()).toBe(false);
+  });
+
   it("relays documentation copy events", async () => {
     const wrapper = mountTemplate();
+    await wrapper.vm.$nextTick();
 
     await wrapper.get(".copy").trigger("click");
     await wrapper.get(".copy-error").trigger("click");

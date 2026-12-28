@@ -1,6 +1,9 @@
 <template>
+  <RoleRestriction v-if="restricted" />
   <QuestionnaireTemplate
+    v-else
     :is-loading="isLoading"
+    :flow-title="flowTitle"
     :question="currentQuestion"
     :group-questions="isCurrentStepGrouped ? currentStepQuestions : []"
     :group-answers="groupAnswers"
@@ -37,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import RoleRestriction from "../components/RoleRestriction.vue";
 import QuestionnaireTemplate from "../components/templates/QuestionnaireTemplate.vue";
 import { useQuestionnairePageController } from "../composables/useQuestionnairePageController";
 
@@ -53,6 +57,7 @@ const {
   currentQuestion,
   currentStep,
   currentStepQuestions,
+  flowTitle,
   groupAnswers,
   hasHistory,
   hasSelectedOptions,
@@ -68,6 +73,7 @@ const {
   progressMax,
   progressText,
   progressValue,
+  restricted,
   restartQuestionnaire,
   schedulePopoverClose,
   selectOption,

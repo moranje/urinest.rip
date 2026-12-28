@@ -52,7 +52,7 @@
 @keyframes motion-enter-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(5px);
   }
 
   to {

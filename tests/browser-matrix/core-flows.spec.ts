@@ -76,7 +76,12 @@ test.describe("browser platform matrix", () => {
 
   test("keeps native browser history for questionnaire jumps", async ({ page }) => {
     await page.goto("/questionnaire/strip");
-    await expectQuestionPath(page, "/questionnaire/strip", "q=q_strip_nitrite", "Nitriet test");
+    await expectQuestionPath(
+      page,
+      "/questionnaire/strip",
+      "q=q_strip_nitrite",
+      "Wat toont de nitriettest?",
+    );
 
     await page.getByRole("radio", { name: /Positief/ }).click();
     await expectQuestionPath(
@@ -87,7 +92,12 @@ test.describe("browser platform matrix", () => {
     );
 
     await page.goBack();
-    await expectQuestionPath(page, "/questionnaire/strip", "q=q_strip_nitrite", "Nitriet test");
+    await expectQuestionPath(
+      page,
+      "/questionnaire/strip",
+      "q=q_strip_nitrite",
+      "Wat toont de nitriettest?",
+    );
 
     await page.goForward();
     await expectQuestionPath(

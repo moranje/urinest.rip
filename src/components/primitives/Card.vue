@@ -32,19 +32,20 @@ withDefaults(
 }
 
 .card--elevated {
-  background: var(--md-sys-color-surface-container-low);
-  box-shadow: var(--md-sys-elevation-1);
+  background: var(--panel-surface);
+  border-radius: 1.25rem;
+  box-shadow: var(--panel-shadow);
 }
 
 .card--outlined {
   background: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  border: 1px solid var(--panel-line);
 }
 
 .card--accent {
-  background: var(--md-sys-color-surface-container-low);
-  padding-block: clamp(24px, 4vw, 36px);
-  padding-inline: clamp(32px, 5vw, 48px);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 7%, var(--panel-surface));
+  padding-block: clamp(16px, 2.5vw, 24px);
+  padding-inline: clamp(20px, 3vw, 28px);
   box-shadow: inset 4px 0 0 var(--md-sys-color-primary);
 }
 </style>

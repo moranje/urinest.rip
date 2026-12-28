@@ -126,6 +126,7 @@ export interface OutcomeResult {
 
 // Popover styling
 export interface PopoverStyle {
+  bottom?: string;
   position?: CSSProperties["position"];
   top?: string;
   left?: string;

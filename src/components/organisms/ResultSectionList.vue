@@ -8,7 +8,7 @@
       :role="result.urgency.toLowerCase() === 'u1' ? 'status' : undefined"
       :aria-label="urgencyAriaLabel"
     >
-      {{ result.urgency }}
+      {{ urgencyAriaLabel }}
     </StatusBadge>
     <h1 class="result-heading">{{ result.title }}</h1>
     <p v-if="result.description" class="result-description">
@@ -17,7 +17,7 @@
   </div>
 
   <div v-if="result.additionalTests" class="result-section">
-    <h2 class="section-title">Aanvullend Onderzoek</h2>
+    <h2 class="section-title">Aanvullend onderzoek</h2>
     <p>{{ result.additionalTests }}</p>
   </div>
 
@@ -33,7 +33,7 @@
   </div>
 
   <Card v-if="result.explainer" class="result-section explainer-section" variant="plain">
-    <h2 class="section-title">Leg uit aan patiënt</h2>
+    <h2 class="section-title">Toelichting</h2>
     <p>{{ result.explainer }}</p>
   </Card>
 
@@ -65,9 +65,9 @@ const props = defineProps<{
 
 const urgencyAriaLabel = computed(() => {
   const urgency = props.result.urgency?.toLowerCase();
-  if (urgency === "u1") return "Urgentie U1 - spoed";
-  if (urgency === "u2") return "Urgentie U2 - binnen 24 uur";
-  if (urgency === "u3") return "Urgentie U3 - niet-spoedeisend";
+  if (urgency === "u1") return "Urgentie U1 - levensbedreigend";
+  if (urgency === "u2") return "Urgentie U2 - spoed";
+  if (urgency === "u3") return "Urgentie U3 - dringend";
   return props.result.urgency ?? "";
 });
 

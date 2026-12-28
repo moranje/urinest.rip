@@ -137,6 +137,16 @@ describe("usePopover", () => {
     target.remove();
   });
 
+  it("keeps a clicked explanation stable when the pointer passes another icon", () => {
+    const popover = usePopover();
+    popover.showPopover(option("first"), eventWithRect({ bottom: 80, left: 200 }, "click"));
+    popover.showPopover(option("second"), eventWithRect({ bottom: 150, left: 200 }));
+    expect(popover.activePopoverOptionId.value).toBe("first");
+    expect(popover.popoverShouldFocus.value).toBe(true);
+    popover.showPopover(option("second"), eventWithRect({ bottom: 150, left: 200 }, "click"));
+    expect(popover.activePopoverOptionId.value).toBe("second");
+  });
+
   it("opens above the trigger and keeps the top inside the viewport", () => {
     const popover = usePopover();
     setViewport(800, 180);
@@ -146,7 +156,7 @@ describe("usePopover", () => {
       eventWithRect({ bottom: 170, left: 450, top: 150, width: 40 }),
     );
 
-    expect(popover.popoverStyle.value.top).toBe("16px");
+    expect(popover.popoverStyle.value.bottom).toBe("35px");
     expect(popover.popoverStyle.value.left).toBe("320px");
     expect(popover.popoverStyle.value.maxHeight).toBe("129px");
   });
@@ -173,7 +183,7 @@ describe("usePopover", () => {
 
     expect(popover.popoverStyle.value.left).toBe("44px");
     expect(popover.popoverStyle.value.top).toBe("16px");
-    expect(popover.popoverStyle.value.maxHeight).toBe("69px");
+    expect(popover.popoverStyle.value.maxHeight).toBe(`${window.innerHeight - 32}px`);
   });
 
   it("schedules, cancels, and closes without leaking stale timers", () => {

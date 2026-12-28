@@ -1,10 +1,10 @@
 window.__BESLISMODEL_THEME_TOKENS__ = Object.freeze({
   backgroundColor: {
-    dark: "#1a1c1e",
-    light: "#fcfcff",
+    dark: "#142020",
+    light: "#f3f7f5",
   },
   themeColor: {
-    dark: "#005a2b",
-    light: "#16a34a",
+    dark: "#1c514a",
+    light: "#206358",
   },
 });

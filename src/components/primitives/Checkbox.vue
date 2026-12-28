@@ -12,6 +12,9 @@
       @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
     />
     <span class="checkbox-field__box" aria-hidden="true">
+      <svg class="checkbox-field__empty" width="20" height="20" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
       <Icon class="checkbox-field__icon" name="check-circle" :size="20" />
     </span>
     <span class="checkbox-field__body">
@@ -95,6 +98,17 @@ const descriptionId = computed(() => `${fieldId.value}-description`);
   transition:
     background-color var(--motion-duration-short) var(--motion-easing-standard),
     transform var(--motion-duration-short) var(--motion-easing-standard);
+}
+
+.checkbox-field__empty {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.checkbox-field__control:checked + .checkbox-field__box .checkbox-field__empty {
+  display: none;
 }
 
 .checkbox-field__icon {

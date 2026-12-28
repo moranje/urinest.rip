@@ -51,10 +51,11 @@ const emit = defineEmits<{
 #app {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   height: 100vh;
   height: 100svh;
   height: 100dvh;
-  min-height: 100lvh;
+
   overflow: hidden;
   background-color: var(--md-sys-color-background);
   color: var(--md-sys-color-on-background);
@@ -66,6 +67,13 @@ const emit = defineEmits<{
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   contain: layout style paint;
+  background:
+    radial-gradient(
+      ellipse at 18% 0%,
+      color-mix(in srgb, var(--md-sys-color-primary) 5%, transparent),
+      transparent 60%
+    ),
+    var(--canvas);
 }
 
 body {

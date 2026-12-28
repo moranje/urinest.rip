@@ -1,6 +1,14 @@
 <template>
   <div v-if="checklistItems.length > 0" class="result-section contraindications-section">
-    <h2 class="section-title">Controleer Contra-indicaties</h2>
+    <div class="check-heading">
+      <h2 class="section-title">Contra-indicaties uitsluiten</h2>
+      <span class="check-count" aria-live="polite"
+        >{{ checkedKeys.length }} van {{ checklistItems.length }} uitgesloten</span
+      >
+    </div>
+    <div class="check-progress" aria-hidden="true">
+      <span :style="{ transform: 'scaleX(' + checkedKeys.length / checklistItems.length + ')' }" />
+    </div>
     <div class="checklist">
       <div
         v-for="item in checklistItems"
@@ -11,7 +19,7 @@
         <Checkbox
           :id="item.inputId"
           :model-value="isChecked(item.key)"
-          :label="item.text"
+          :label="`Uitgesloten – ${item.text}`"
           @update:model-value="setChecked(item.key, $event)"
         />
       </div>
@@ -34,7 +42,10 @@
     title="Controle nodig"
     role="status"
   >
-    <p>Controleer alle contra-indicaties voordat behandeling wordt getoond.</p>
+    <p>
+      Vink alleen aan wat je hebt uitgesloten. Bij twijfel of een contra-indicatie kies je geen
+      standaardbehandeling.
+    </p>
   </Notice>
   <p v-if="treatmentText" class="sr-only" aria-live="polite">{{ treatmentStatusMessage }}</p>
 </template>
@@ -105,14 +116,11 @@ function setChecked(key: string, checked: boolean): void {
   checkedKeys.value = checkedKeys.value.filter((currentKey) => currentKey !== key);
 }
 
-watch(
-  checklistItems,
-  (items) => {
-    const allowedKeys = new Set(items.map((item) => item.key));
-    checkedKeys.value = checkedKeys.value.filter((key) => allowedKeys.has(key));
-  },
-  { immediate: true },
-);
+watch([checklistItems, treatmentText], () => {
+  checkedKeys.value = [];
+});
+
+defineExpose({ allChecked });
 </script>
 
 <style scoped>
@@ -146,7 +154,7 @@ watch(
 .checklist {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 0;
 }
 
 .checklist-item {
@@ -155,15 +163,40 @@ watch(
 }
 
 .checklist-item :deep(.checkbox-field__label) {
-  transition:
-    color var(--motion-duration-long) var(--motion-easing-standard),
-    text-decoration-color var(--motion-duration-long) var(--motion-easing-standard);
-  text-decoration: line-through;
-  text-decoration-color: transparent;
+  transition: color var(--motion-duration-long) var(--motion-easing-standard);
 }
 
 .checklist-item--checked :deep(.checkbox-field__label) {
   color: var(--md-sys-color-on-surface-variant);
-  text-decoration-color: currentColor;
+}
+
+.check-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-sm);
+}
+.check-count {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+  font-variant-numeric: tabular-nums;
+}
+.treatment-section {
+  animation: motion-enter-up var(--motion-duration-medium) var(--motion-easing-out);
+}
+.check-progress {
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--panel-line);
+  margin: var(--spacing-xs) 0 var(--spacing-sm);
+}
+.check-progress span {
+  display: block;
+  background: var(--md-sys-color-primary);
+  height: 100%;
+  transform-origin: left;
+  transition: transform var(--motion-duration-long) var(--motion-easing-out);
 }
 </style>

@@ -57,7 +57,13 @@ async function handleSubmit() {
   <div class="login-page">
     <Card class="login-card" variant="outlined">
       <form class="login-form" novalidate @submit.prevent="handleSubmit">
-        <h1>Admin Login</h1>
+        <div class="login-heading">
+          <h1>Inloggen voor beheer</h1>
+          <p>
+            Voor de beslishulp is geen account nodig.
+            <a href="/">Open de beslishulp</a>
+          </p>
+        </div>
         <Notice v-if="sessionExpired" variant="warning" role="status">
           Sessie verlopen. Log opnieuw in.
         </Notice>
@@ -114,16 +120,27 @@ async function handleSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - var(--layout-header-height));
+  min-height: 100%;
   padding: var(--spacing-lg);
 }
 
 .login-card {
   width: 100%;
-  max-width: 360px;
+  max-width: 26rem;
 }
-
+.login-form .login-heading p {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-small);
+}
+.login-form .login-heading h1 {
+  margin-top: 0;
+  text-align: left;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
 .login-form {
+  padding: var(--spacing-md);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);

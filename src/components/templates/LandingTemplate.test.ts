@@ -42,7 +42,7 @@ const items: BeslismodelLandingMenuSource[] = [
     title: "Bacteriurie",
     description: "Diagnose en behandeling",
     metadata: {
-      landingDescription: "Diagnose & behandeling",
+      landingDescription: "Klachten en alarmsignalen",
       landingOrder: 100,
       landingSection: "secondary",
     },
@@ -118,7 +118,7 @@ describe("LandingTemplate", () => {
   it("renders accessible title and manifest-driven primary tiles", () => {
     const wrapper = mountTemplate();
 
-    expect(wrapper.get(".sr-only").text()).toBe("Beslishulp urineonderzoek - kies een test");
+    expect(wrapper.get("h1").text()).toBe("Beslishulp urineonderzoek - kies een test");
     expect(wrapper.get("section").attributes("aria-label")).toBe("Beslishulp urineonderzoek");
     expect(wrapper.findAll(".menu-item-stub").map((item) => item.attributes("href"))).toEqual([
       "/questionnaire/healthy",
@@ -148,7 +148,7 @@ describe("LandingTemplate", () => {
     expect(wrapper.get(".landing-template__secondary-tile").classes()).toContain("card--outlined");
     expect(wrapper.get(".landing-template__secondary-title").text()).toBe("Bacteriurie");
     expect(wrapper.get(".landing-template__secondary-description").text()).toBe(
-      "Diagnose & behandeling",
+      "Klachten en alarmsignalen",
     );
   });
 

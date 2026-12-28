@@ -66,7 +66,8 @@ watch(
 .logo-droplet {
   fill: var(--md-sys-color-primary);
   transition: fill var(--motion-duration-short) var(--motion-easing-standard);
-  transform-origin: 560px 130px;
+  transform-box: fill-box;
+  transform-origin: center bottom;
 }
 
 .logo:hover .logo-droplet {
@@ -74,11 +75,11 @@ watch(
 }
 
 .logo:active .logo-droplet {
-  animation: droplet-bounce var(--motion-duration-long) var(--motion-easing-spring) 1;
+  animation: droplet-bounce 0.44s ease-in-out 1;
 }
 
 .logo-droplet--animate {
-  animation: droplet-bounce var(--motion-duration-long) var(--motion-easing-spring) 1;
+  animation: droplet-bounce 0.44s ease-in-out 1;
 }
 
 @keyframes droplet-bounce {
@@ -86,10 +87,10 @@ watch(
     transform: translateY(0);
   }
   40% {
-    transform: translateY(8px);
+    transform: translateY(-7px) scale(0.93, 1.08);
   }
   70% {
-    transform: translateY(-3px);
+    transform: translateY(1px) scale(1.09, 0.92);
   }
   100% {
     transform: translateY(0);

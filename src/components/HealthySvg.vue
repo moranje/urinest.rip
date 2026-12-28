@@ -1,183 +1,116 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hover?: boolean;
-    touch?: boolean;
-  }>(),
-  {
-    hover: false,
-    touch: false,
-  },
-);
+import LabPaint from "./LabPaint.vue";
+defineProps<{ hover?: boolean; touch?: boolean }>();
 </script>
-
 <template>
   <svg
-    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 220 156"
+    aria-hidden="true"
+    focusable="false"
+    class="lab-art"
+    data-plate="renal"
+    :class="{ engaged: hover || touch }"
     fill="none"
-    viewBox="0 0 200 250"
-    :class="{ healthy: true, hover: props.hover, touch: props.touch }"
+    stroke="var(--ink)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   >
-    <g stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Ureters Behind Kidneys -->
-      <path d="M 78 80 Q 75 120, 90 165" class="tube" />
-      <path d="M 122 80 Q 125 120, 110 165" class="tube" />
+    <LabPaint id="renal" />
 
-      <!-- Left Kidney -->
+    <defs>
       <path
-        d="M 60 50 C 80 50, 90 70, 80 90 C 70 110, 40 110, 30 90 C 20 70, 40 50, 60 50 Z"
-        class="organ"
+        id="renal-cortex"
+        d="M88 39C94 24 83 11 67 15C51 19 43 33 42 49C41 65 48 78 61 80C71 82 82 75 78 66C76 60 71 60 73 53C75 46 85 48 88 39Z"
       />
-
-      <!-- Right Kidney -->
+    </defs>
+    <g stroke-width="1" stroke="var(--muted)">
       <path
-        d="M 140 50 C 120 50, 110 70, 120 90 C 130 110, 160 110, 170 90 C 180 70, 160 50, 140 50 Z"
-        class="organ"
+        d="M104 10V65Q103 72 92 85M110 10V67Q109 75 98 88M115 10V67Q117 76 126 86M121 10V64Q123 73 131 82"
       />
-
-      <!-- Bladder -->
+      <path d="M107 11V67Q107 72 95 86" stroke="var(--vein)" stroke-width="4" opacity=".78" />
+      <path d="M118 11V66Q119 73 128 84" stroke="var(--artery)" stroke-width="4" opacity=".78" />
+    </g>
+    <g
+      v-for="(mirror, i) in [
+        'translate(0 6) rotate(5 67 45)',
+        'translate(220 -3) scale(-1 1) rotate(2 67 45)',
+      ]"
+      :key="i"
+      :transform="mirror"
+    >
+      <use href="#renal-cortex" fill="url(#renal-wash)" />
+      <use href="#renal-cortex" stroke="none" fill="url(#renal-hatch)" opacity=".55" />
       <path
-        d="M 100 160 C 120 160, 130 180, 120 200 C 110 215, 90 215, 80 200 C 70 180, 80 160, 100 160 Z"
-        class="organ"
+        d="M83 39C90 23 72 13 59 26C43 42 43 74 61 75Q74 76 72 67L67 54Q64 46 83 39Z"
+        fill="var(--paper)"
+        stroke-width=".85"
       />
-
-      <!-- Urethra -->
-      <path d="M 100 215 L 100 240" class="tube" />
-
-      <!-- Sparkles -->
+      <g stroke="var(--muted)" stroke-width=".86" fill="var(--wash)" fill-opacity=".72">
+        <path d="M68 26Q74 21 80 28L77 38L73 39Z" />
+        <path d="M56 35Q59 28 64 28L69 40L66 43Z" />
+        <path d="M51 46L54 39L64 46L62 50Z" />
+        <path d="M50 58L50 51L63 53L64 57Z" />
+        <path d="M56 69L52 63L64 59L66 62Z" />
+        <path d="M62 72L67 64L69 69Q68 73 62 72Z" />
+      </g>
       <path
-        d="M 40 110 Q 40 130, 50 130 Q 40 130, 40 150 Q 40 130, 30 130 Q 40 130, 40 110"
-        class="sparkle s1"
-        stroke-width="3"
+        d="M77 38C75 45 67 44 66 49Q64 54 68 58L68 62M64 54L68 55M66 43L68 46M62 49L66 51"
+        stroke="var(--muted)"
       />
       <path
-        d="M 160 60 Q 160 80, 170 80 Q 160 80, 160 100 Q 160 80, 150 80 Q 160 80, 160 60"
-        class="sparkle s2"
-        stroke-width="3"
+        :d="i === 0 ? 'M70 52Q92 42 118 42' : 'M70 52Q90 43 102 44'"
+        stroke="var(--artery)"
+        stroke-width="2.6"
       />
       <path
-        d="M 110 10 Q 110 20, 115 20 Q 110 20, 110 30 Q 110 20, 105 20 Q 110 20, 110 10"
-        class="sparkle s3"
+        :d="i === 0 ? 'M70 55Q89 47 108 48' : 'M70 55Q92 48 113 49'"
+        stroke="var(--vein)"
+        stroke-width="2.6"
+      />
+      <path d="M68 52C94 58 79 82 92 102L102 119" stroke-width="3.8" stroke="var(--muted)" />
+      <path d="M68 52C94 58 79 82 92 102L102 119" stroke-width="1.9" stroke="var(--paper)" />
+      <path
+        class="trace"
+        opacity="0"
+        d="M68 52C94 58 79 82 92 102L102 119"
+        stroke="var(--accent)"
         stroke-width="2"
       />
     </g>
+    <path
+      d="M107 147L107 140C106 136 89 131 89 118C89 106 99 104 110 104C124 104 132 108 132 118C132 131 115 135 114 140V147"
+      fill="url(#renal-wash)"
+    />
+    <path
+      d="M92 121Q95 129 108 135M96 121Q98 127 108 132M128 121Q125 130 113 135M124 121Q122 127 113 132M99 117Q110 121 122 117"
+      stroke-width=".8"
+      stroke="var(--muted)"
+    />
   </svg>
 </template>
-
 <style scoped>
-.healthy {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  color: var(--md-sys-color-outline);
-}
-
-.organ {
-  fill: var(--md-sys-color-surface);
-  transition:
-    fill 0.8s var(--motion-easing-standard),
-    stroke 0.8s var(--motion-easing-standard);
-}
-
-.tube {
-  transition: stroke 0.8s var(--motion-easing-standard);
-}
-
-.sparkle {
-  fill: var(--md-sys-color-surface);
-  stroke: var(--md-sys-color-outline);
-  opacity: 0;
-  transition: opacity 0.8s var(--motion-easing-standard);
-}
-
-/* Inactive states */
-@media screen and (hover: none) {
-  .healthy:not(.touch) .organ {
-    fill: var(--md-sys-color-surface-container-highest);
-    stroke: var(--md-sys-color-outline);
-  }
-  .healthy:not(.touch) .tube {
-    stroke: var(--md-sys-color-outline);
-  }
-}
-@media screen and (hover: hover) {
-  .healthy:not(.hover) .organ {
-    fill: var(--md-sys-color-surface-container-highest);
-    stroke: var(--md-sys-color-outline);
-  }
-  .healthy:not(.hover) .tube {
-    stroke: var(--md-sys-color-outline);
-  }
-}
-
-/* Animations */
-@keyframes heal-fill {
-  0% {
-    fill: var(--md-sys-color-surface);
-    stroke: var(--md-sys-color-outline);
-  }
-  100% {
-    fill: var(--md-sys-color-tertiary-container);
-    stroke: var(--md-sys-color-tertiary);
-  }
-}
-
-@keyframes heal-stroke {
-  0% {
-    stroke: var(--md-sys-color-outline);
-  }
-  100% {
-    stroke: var(--md-sys-color-tertiary);
-  }
-}
-
-@keyframes sparkle-twinkle {
-  0% {
-    transform: scale(0.5) rotate(0deg);
+@media (prefers-reduced-motion: no-preference) {
+  .trace {
+    stroke-dasharray: 12 110;
+    stroke-dashoffset: 14;
     opacity: 0;
-    fill: var(--md-sys-color-surface);
-    stroke: var(--md-sys-color-outline);
   }
-  50% {
-    transform: scale(1.1) rotate(90deg);
-    opacity: 1;
-    fill: var(--md-sys-color-tertiary-container);
-    stroke: var(--md-sys-color-tertiary);
+  .engaged .trace {
+    animation: trace-flow 1.4s ease-in-out;
   }
-  100% {
-    transform: scale(1) rotate(180deg);
-    opacity: 1;
-    fill: var(--md-sys-color-primary-container);
-    stroke: var(--md-sys-color-primary);
+  @keyframes trace-flow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    25%,
+    72% {
+      opacity: 0.9;
+    }
+    to {
+      stroke-dashoffset: -82;
+    }
   }
-}
-
-.healthy.hover .organ,
-.healthy.touch .organ {
-  animation: heal-fill 1.5s var(--motion-easing-standard) forwards;
-}
-
-.healthy.hover .tube,
-.healthy.touch .tube {
-  animation: heal-stroke 1.5s var(--motion-easing-standard) forwards;
-}
-
-.healthy.hover .sparkle,
-.healthy.touch .sparkle {
-  animation: sparkle-twinkle 1.5s var(--motion-easing-standard) forwards;
-}
-
-.s1 {
-  transform-origin: 40px 130px;
-  animation-delay: 0s;
-}
-.s2 {
-  transform-origin: 160px 80px;
-  animation-delay: 0.2s;
-}
-.s3 {
-  transform-origin: 110px 20px;
-  animation-delay: 0.4s;
 }
 </style>

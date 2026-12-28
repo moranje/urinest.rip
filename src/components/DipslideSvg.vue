@@ -1,158 +1,112 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hover?: boolean;
-    touch?: boolean;
-  }>(),
-  {
-    hover: false,
-    touch: false,
-  },
-);
+import LabPaint from "./LabPaint.vue";
+defineProps<{ hover?: boolean; touch?: boolean }>();
+const colonies = [
+  [-6, -27, 1.3],
+  [2, -22, 2],
+  [5, -26, 0.6],
+  [-5, -15, 1],
+  [0, -9, 0.8],
+  [-4, -3, 1.8],
+  [5, 4, 1.3],
+  [7, 10, 0.7],
+  [-6, 14, 1.4],
+  [2, 18, 0.8],
+  [-2, 21, 1],
+  [-6, 30, 1],
+  [4, 32, 1.7],
+  [8, 43, 0.9],
+  [-4, 43, 1.3],
+];
 </script>
-
 <template>
   <svg
-    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 220 156"
+    aria-hidden="true"
+    focusable="false"
+    class="lab-art"
+    data-plate="dip"
+    :class="{ engaged: hover || touch }"
     fill="none"
-    viewBox="0 0 100 240"
-    :class="{ dipslide: true, hover: props.hover, touch: props.touch }"
+    stroke="var(--ink)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   >
-    <!-- Background Vial Outline -->
-    <g
-      class="vial"
-      stroke="currentColor"
-      stroke-width="3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M 20 20 L 20 200 A 30 30 0 0 0 80 200 L 80 20" />
-      <path d="M 15 20 L 85 20" />
-      <path d="M 10 10 L 90 10" />
-      <path d="M 20 180 C 40 190, 60 190, 80 180" stroke-opacity="0.3" stroke-width="2" />
-      <!-- liquid level -->
-    </g>
+    <LabPaint id="dip" />
 
-    <!-- Dipslide Insert -->
-    <g
-      class="slide"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect
-        x="35"
-        y="40"
-        width="30"
-        height="140"
-        rx="4"
-        fill="var(--md-sys-color-surface-container-lowest)"
+    <g transform="translate(81 0)">
+      <path d="M-21 26V119A21 21 0 0 0 21 119V26" fill="url(#dip-glass)" />
+      <path
+        d="M-17 84V119A17 17 0 0 0 17 119V84Q0 90 -17 84Z"
+        fill="var(--sand)"
+        fill-opacity=".7"
+        stroke="var(--ochre)"
+        stroke-width=".8"
       />
-      <!-- Grid lines -->
-      <line x1="35" y1="75" x2="65" y2="75" stroke-opacity="0.3" />
-      <line x1="35" y1="110" x2="65" y2="110" stroke-opacity="0.3" />
-      <line x1="35" y1="145" x2="65" y2="145" stroke-opacity="0.3" />
+      <ellipse cy="84" rx="17" ry="3" fill="var(--sand)" stroke="var(--ochre)" stroke-width=".8" />
+      <path d="M-17 32V118Q-17 129 -7 134M-14 40V67" stroke="var(--paper)" stroke-width="2" />
+      <path d="M16 33V73M16 94V119Q16 125 11 130" stroke-width=".7" stroke="var(--muted)" />
+      <ellipse cy="26" rx="22.5" ry="4" fill="url(#dip-wash)" />
+      <ellipse cy="26" rx="18" ry="2.1" stroke-width=".65" />
+      <path
+        v-for="i in 4"
+        :key="i"
+        :d="'M-21 ' + (30 + 3 * i) + 'q21 4 42 -2'"
+        stroke-width=".75"
+      />
+      <path
+        v-for="i in 11"
+        :key="i"
+        :d="'M-2 ' + (44 + 5 * i) + 'h' + (i % 5 === 0 ? 10 : 5)"
+        stroke-width=".75"
+      />
     </g>
-
-    <!-- Colonies -->
-    <g
-      class="colonies"
-      fill="var(--md-sys-color-primary)"
-      stroke="var(--md-sys-color-surface)"
-      stroke-width="1"
-    >
-      <circle cx="45" cy="55" r="3" class="colony c-1" />
-      <circle cx="55" cy="85" r="4" class="colony c-2" />
-      <circle cx="42" cy="120" r="3" class="colony c-3 tertiary" />
-      <circle cx="58" cy="155" r="5" class="colony c-4" />
-      <circle cx="48" cy="170" r="4" class="colony c-5" />
-      <circle cx="52" cy="65" r="2.5" class="colony c-6 tertiary" />
-      <circle cx="40" cy="95" r="3.5" class="colony c-7" />
-      <circle cx="55" cy="135" r="4.5" class="colony c-8 tertiary" />
+    <g transform="translate(139 79) rotate(12)">
+      <g class="paddle">
+        <path d="M-17-44V54L-14 58H14L17 54V-44Z" fill="url(#dip-wash)" />
+        <rect
+          x="-13"
+          y="-35"
+          width="26"
+          height="87"
+          rx="1"
+          fill="var(--reagent)"
+          fill-opacity=".9"
+          stroke-width=".9"
+        />
+        <path d="M-10 48V-32H9" stroke="var(--paper)" opacity=".7" />
+        <path d="M14-39V53L12 56" stroke="var(--muted)" stroke-width=".8" />
+        <circle
+          v-for="(pt, i) in colonies"
+          :key="i"
+          :cx="pt[0]"
+          :cy="pt[1]"
+          :r="pt[2]"
+          fill="var(--cream)"
+          stroke-width=".4"
+        />
+        <path d="M-23 -61Q0 -64 23 -61V-42Q0 -39 -23 -42Z" fill="var(--enamel)" />
+        <path
+          v-for="i in 21"
+          :key="i"
+          :d="'M' + (-22 + 2 * i) + ' -59v15'"
+          stroke="var(--paper)"
+          opacity=".67"
+          stroke-width=".72"
+        />
+        <path d="M-23-44Q0-41 23-44" />
+      </g>
     </g>
   </svg>
 </template>
-
 <style scoped>
-.dipslide {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  color: var(--md-sys-color-outline);
-}
-
-.tertiary {
-  fill: var(--md-sys-color-tertiary);
-}
-
-.colony {
-  opacity: 0;
-  transform: translateY(5px) scale(0.5);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Animations */
-@keyframes pop-in {
-  0% {
-    opacity: 0;
-    transform: translateY(5px) scale(0.5);
+@media (prefers-reduced-motion: no-preference) {
+  .paddle {
+    transition: transform 0.65s var(--motion-easing-out);
   }
-  60% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.1);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.dipslide.hover .colony,
-.dipslide.touch .colony {
-  animation: pop-in 0.6s var(--motion-easing-emphasized) forwards;
-}
-
-.c-1 {
-  animation-delay: 0.1s;
-}
-.c-2 {
-  animation-delay: 0.2s;
-}
-.c-3 {
-  animation-delay: 0.3s;
-}
-.c-4 {
-  animation-delay: 0.25s;
-}
-.c-5 {
-  animation-delay: 0.15s;
-}
-.c-6 {
-  animation-delay: 0.4s;
-}
-.c-7 {
-  animation-delay: 0.35s;
-}
-.c-8 {
-  animation-delay: 0.45s;
-}
-
-/* Base colors for empty/inactive state */
-@media screen and (hover: none) {
-  .dipslide:not(.touch) .colony {
-    opacity: 0.3;
-    transform: scale(0.8);
-    fill: var(--md-sys-color-outline-variant);
-  }
-}
-@media screen and (hover: hover) {
-  .dipslide:not(.hover) .colony {
-    opacity: 0.3;
-    transform: scale(0.8);
-    fill: var(--md-sys-color-outline-variant);
+  .engaged .paddle {
+    transform: translateY(-5px);
   }
 }
 </style>

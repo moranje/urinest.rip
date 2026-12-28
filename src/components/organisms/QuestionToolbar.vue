@@ -1,6 +1,6 @@
 <template>
   <div class="question-toolbar">
-    <span class="question-toolbar__spacer" />
+    <span class="question-toolbar__spacer"><slot /></span>
     <IconButton
       v-if="canRestart"
       class="question-toolbar__restart"
@@ -33,5 +33,18 @@ const emit = defineEmits<{
 
 .question-toolbar__spacer {
   flex: 1;
+}
+
+.question-toolbar__spacer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--md-sys-color-primary);
+  font: var(--md-sys-typescale-title-small);
+  font-weight: 650;
+}
+.question-toolbar {
+  min-height: var(--min-touch-target);
+  margin-top: calc(-1 * var(--spacing-sm));
 }
 </style>

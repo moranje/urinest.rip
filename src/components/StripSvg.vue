@@ -1,122 +1,81 @@
 <script setup lang="ts">
-const props = withDefaults(
-  defineProps<{
-    hover?: boolean;
-    touch?: boolean;
-  }>(),
-  {
-    hover: false,
-    touch: false,
-  },
-);
+import LabPaint from "./LabPaint.vue";
+defineProps<{ hover?: boolean; touch?: boolean }>();
+const fields = [
+  "slate",
+  "ochre",
+  "sand",
+  "olive",
+  "lichen",
+  "aqua",
+  "accent",
+  "mauve",
+  "clay",
+  "steel",
+];
 </script>
-
 <template>
   <svg
-    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 220 156"
+    aria-hidden="true"
+    focusable="false"
+    class="lab-art"
+    :class="{ engaged: hover || touch }"
     fill="none"
-    viewBox="0 0 400 60"
-    :class="{ strip: true, hover: props.hover, touch: props.touch }"
+    stroke="var(--ink)"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    stroke-linejoin="round"
   >
-    <!-- Background Stick Outline -->
-    <rect
-      x="10"
-      y="15"
-      width="370"
-      height="30"
-      rx="4"
-      stroke="currentColor"
-      stroke-width="3"
-      fill="var(--md-sys-color-surface-container)"
-    />
+    <LabPaint id="strip" />
 
-    <!-- Pads -->
-    <g class="pads" stroke="currentColor" stroke-width="2">
-      <!-- Standard neutral pads -->
-      <rect x="25" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="55" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="85" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="115" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="145" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="175" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="205" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-
-      <!-- The test-positive pad (animates to purple) -->
-      <rect x="235" y="20" width="15" height="20" rx="2" class="pad test-positive" />
-
-      <!-- More neutral pads -->
-      <rect x="265" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
-      <rect x="295" y="20" width="15" height="20" rx="2" class="pad pad-neutral" />
+    <g transform="translate(107 75) rotate(-35)">
+      <g transform="translate(-94 -11)">
+        <path d="M0 19L4 23H188L191 19Z" fill="var(--steel)" stroke-width="1" />
+        <rect width="191" height="19" rx="1" fill="url(#strip-wash)" />
+        <path d="M132 3H187V16H132" stroke-width=".6" stroke="var(--muted)" />
+        <g
+          v-for="(color, i) in fields"
+          :key="color"
+          :transform="'translate(' + (5 + i * 12.5) + ' 3)'"
+        >
+          <path d="M0 12L2 14H11V2L9 0" fill="var(--steel)" stroke-width=".5" />
+          <rect
+            class="field"
+            width="9.5"
+            height="12"
+            :style="{ transitionDelay: i * 26 + 'ms' }"
+            :fill="'var(--' + color + ')'"
+            stroke-width=".5"
+          />
+          <path d="M1 1H8" stroke="var(--paper)" stroke-width=".7" opacity=".55" />
+        </g>
+        <path d="M144 9.5H171M150 6L144 9.5L150 13" stroke="var(--muted)" stroke-width=".85" />
+      </g>
+      <g transform="translate(-93 27)" stroke-width=".65" stroke="var(--muted)">
+        <path d="M0 0H182M0 -3V4M182 -3V4" />
+        <path v-for="i in 35" :key="i" :d="'M' + i * 5 + ' 0v' + (i % 5 === 0 ? 5 : 2)" />
+      </g>
+      <g class="read" stroke="var(--accent)" stroke-width="1.2" transform="translate(-91 -23)">
+        <path d="M0 0H14M7 0V6M0 45H14M7 45V39" />
+      </g>
     </g>
   </svg>
 </template>
-
 <style scoped>
-.strip {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  color: var(--md-sys-color-outline);
-  transform-origin: 61% 50%;
-}
-
-.pad {
-  fill: var(--md-sys-color-surface);
-  transition: fill 0.8s var(--motion-easing-standard);
-}
-
-/* Neutral pads simply get a subtle tone when activated */
-@keyframes tone-shift {
-  0% {
-    fill: var(--md-sys-color-surface);
+@media (prefers-reduced-motion: no-preference) {
+  .read {
+    transition: translate 0.85s var(--motion-easing-standard);
+    translate: 0;
   }
-  100% {
-    fill: var(--md-sys-color-surface-container-high);
+  .engaged .read {
+    translate: 50px 0;
   }
-}
-
-/* The positive pad animates to a vivid purple */
-@keyframes colorize-purple {
-  0% {
-    fill: var(--md-sys-color-surface);
+  .field {
+    transition: filter 0.33s ease;
   }
-  100% {
-    fill: var(--md-sys-color-indicator-positive);
-  }
-}
-
-@keyframes zoom-in {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(3.5);
-  }
-}
-
-.strip.hover {
-  animation: zoom-in 1s var(--motion-easing-emphasized) forwards;
-}
-
-.strip.hover .pad-neutral,
-.strip.touch .pad-neutral {
-  animation: tone-shift 1.5s var(--motion-easing-standard) forwards;
-}
-
-.strip.hover .test-positive,
-.strip.touch .test-positive {
-  animation: colorize-purple 3s var(--motion-easing-standard) forwards;
-}
-
-@media screen and (hover: none) {
-  .strip:not(.touch) .pad {
-    fill: var(--md-sys-color-surface-container-highest);
-  }
-}
-@media screen and (hover: hover) {
-  .strip:not(.hover) .pad {
-    fill: var(--md-sys-color-surface-container-highest);
+  .engaged .field {
+    filter: saturate(1.38);
   }
 }
 </style>

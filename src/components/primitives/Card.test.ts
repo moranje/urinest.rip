@@ -26,8 +26,8 @@ describe("Card primitive", () => {
 
     expect(baseCss).toContain("border: 0");
     expect(baseCss).toContain("overflow: hidden");
-    expect(accentCss).toContain("padding-block: clamp(24px, 4vw, 36px)");
-    expect(accentCss).toContain("padding-inline: clamp(32px, 5vw, 48px)");
+    expect(accentCss).toContain("padding-block: clamp(16px, 2.5vw, 24px)");
+    expect(accentCss).toContain("padding-inline: clamp(20px, 3vw, 28px)");
     expect(accentCss).toContain("box-shadow: inset 4px 0 0 var(--md-sys-color-primary)");
     expect(accentCss).not.toContain("border:");
   });

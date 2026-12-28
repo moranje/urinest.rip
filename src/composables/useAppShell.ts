@@ -19,6 +19,8 @@ export function useAppShell() {
   watch(
     () => route.path,
     () => {
+      const main = document.getElementById("main-content");
+      if (main) main.scrollTop = 0;
       dropletAnimate.value = false;
       requestAnimationFrame(() => {
         dropletAnimate.value = true;
