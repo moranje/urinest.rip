@@ -98,6 +98,9 @@ describe("CI policy", () => {
     expect(workflow).toContain("CHROME_PATH: ${{ steps.chrome.outputs.path }}");
     expect(workflow).not.toContain("browser-actions/setup-chrome");
     expect(workflow).toContain("npx --yes netlify-cli@26.1.0 deploy");
+    const deployStep = workflow.split("- name: Deploy to Netlify")[1]?.split("env:")[0];
+    expect(deployStep).toContain("--no-build");
+    expect(deployStep).toContain("--dir=dist");
     expect(workflow).not.toContain("nwtgck/actions-netlify");
     expect(workflow).toContain("gh release create");
     expect(workflow).not.toContain("softprops/action-gh-release");
