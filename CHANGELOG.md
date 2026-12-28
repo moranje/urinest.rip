@@ -1,3 +1,15 @@
+# [3.5.0](https://github.com/moranje/urinest.rip/compare/v3.4.5...v3.5.0) (2026-12-28)
+
+### Bug Fixes
+
+* **app:** preload clinical data, cache local assets and defer admin startup ([4514c46](https://github.com/moranje/urinest.rip/commit/4514c465d8082a870b608134bf0eecf7c0a0a476))
+* **deps:** update Vue, DOMPurify and Vite for the production audit ([4b548f8](https://github.com/moranje/urinest.rip/commit/4b548f88192f653e9b2774b901526ac64b1ef82d))
+* **flows:** align urine assessment with NHG M05 and LESA laboratory guidance ([e44b2da](https://github.com/moranje/urinest.rip/commit/e44b2dadefef475e08abf2652f8e04ebf80049fe))
+
+### Features
+
+* **ui:** refresh clinical navigation, illustrations and assessment feedback ([dcedcc7](https://github.com/moranje/urinest.rip/commit/dcedcc7dd29b01e4fca69af53ca6250a1fc82a60))
+
 ## [3.4.5](https://github.com/moranje/urinest.rip/compare/v3.4.4...v3.4.5) (2026-06-05)
 ## [3.4.4](https://github.com/moranje/urinest.rip/compare/v3.4.3...v3.4.4) (2026-06-05)
 ## [3.4.3](https://github.com/moranje/urinest.rip/compare/v3.4.2...v3.4.3) (2026-06-05)
