@@ -1,5 +1,5 @@
 id: kweek
-version: '1'
+version: '2'
 name: Kweek
 title: Urinekweek
 description: Beoordeling van de urinekweek.
@@ -17,17 +17,16 @@ questions:
     id: q_kweek_result
     text: Kweekuitslag
     type: select
-    description: "[Afkapwaarde van 10^5 KVE](https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-begrippen)"
+    description: "Volg de interpretatie van het laboratorium. De betekenis van groei hangt af van onder meer de afnamemethode, de verwekker, antibioticagebruik en de klachten."
     options:
       - id: o_kweek_positive
-        text: "Groei met 10^5 KVE/ml of meer"
+        text: Significante bacteriegroei volgens het laboratorium
         value: positive
       - id: o_kweek_ambiguous
-        text: Lage groei met aanhoudend vermoeden UWI
-        description: "Groei met minder dan 10^5 KVE/ml, maar aanhoudend klinisch vermoeden van een urineweginfectie"
+        text: Onduidelijke uitslag, bijvoorbeeld lage groei of mengflora
         value: ambiguous
       - id: o_kweek_negative
-        text: "Minder dan 10^5 KVE/ml of geen bacteriën"
+        text: Geen groei
         value: negative
 
 steps:
@@ -37,22 +36,26 @@ steps:
 
 results:
   other.ambiguousCulture:
-    title: "Kweek: Ambigu resultaat"
-    description: "Overweeg behandeling eventueel in overleg met de medisch microbioloog."
-    documentation: "Kweekuitslag ambigu: groei < 10^5 KVE/ml met aanhoudend vermoeden UWI. Overleg met arts-microbioloog overwogen."
-    explainer: "Overweeg bij een kweekuitslag met een lage hoeveelheid bacteriën (bijvoorbeeld 10^3 KVE/ml) en een aanhoudend vermoeden van een urineweginfectie te overleggen met de arts-microbioloog, om na te gaan of een urineweginfectie met voldoende zekerheid is uitgesloten."
+    title: "Kweek vraagt nadere beoordeling"
+    description: "Bespreek de uitslag bij twijfel met de arts-microbioloog."
+    documentation: "Urinekweek niet eenduidig. Beoordeel de uitslag in samenhang met klachten en afnamemethode."
+    explainer: "Ook een laag kiemgetal, bijvoorbeeld 1.000 KVE/ml, kan bij aanhoudende klachten relevant zijn. Controleer de afname, eerder antibioticagebruik en het laboratoriumcommentaar. Bespreek of herhaling nodig is."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: aanvullend onderzoek"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-aanvullend-onderzoek"
+      - name: "Richtlijnendatabase • Uitwerken urinekweek bij volwassenen"
+        url: "https://richtlijnendatabase.nl/richtlijn/urineweginfecties_uwi_bij_volwassenen/technische_uitwerking_urinekweken_bij_rl_uwi_volwassenen/uitwerken_urinekweek_bij_rl_uwi.html"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   other.noUrineTractInfection:
-    title: "Geen urineweginfectie"
-    description: "Geen behandeling nodig."
-    documentation: "Geen bacterie in de urinekweek. Urineweginfectie met voldoende zekerheid uitgesloten. Overweeg bij onverklaarde, therapieresistente of recidiverende dysurie, vooral bij jongvolwassenen, ook ketamine-gerelateerde urologische klachten."
-    explainer: "De urinekweek is de gouden standaard voor het bepalen van een urineweginfectie. Wees bij onverklaarde, therapieresistente of recidiverende dysurie, vooral bij jongvolwassenen, alert op ketamine-gerelateerde urologische klachten."
+    title: "Geen groei in de urinekweek"
+    description: "Een bacteriële urineweginfectie is niet aangetoond."
+    documentation: "Geen bacteriegroei in de urinekweek. Bij aanhoudende klachten herbeoordelen."
+    explainer: "Houd rekening met antibioticagebruik vóór de afname. Beoordeel bij aanhoudende klachten opnieuw de mogelijke oorzaken. Denk bij onverklaarde of terugkerende dysurie ook aan ketaminegebruik."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: aanvullend onderzoek"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-aanvullend-onderzoek"
+      - name: "Richtlijnendatabase • Uitwerken urinekweek bij volwassenen"
+        url: "https://richtlijnendatabase.nl/richtlijn/urineweginfecties_uwi_bij_volwassenen/technische_uitwerking_urinekweken_bij_rl_uwi_volwassenen/uitwerken_urinekweek_bij_rl_uwi.html"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
 logic:
   - when: ["cultureResult == positive"]

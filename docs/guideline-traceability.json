@@ -1,5 +1,5 @@
 {
-  "reviewedOn": "2026-06-01",
+  "reviewedOn": "2026-12-28",
   "maxReviewAgeDays": 183,
   "allowedSourceHosts": [
     "richtlijnen.nhg.org",
@@ -9,7 +9,11 @@
     "www.nvkc.nl",
     "www.nvu.nl",
     "www.thuisarts.nl",
-    "www.verenso.nl"
+    "www.verenso.nl",
+    "www.aidian.eu",
+    "www.de-nts.nl",
+    "www.geneesmiddeleninformatiebank.nl",
+    "www.nhg.org"
   ],
   "questionDefenseRequiredForFlows": ["strip"],
   "optionDefenseRequiredForFlows": ["strip"],
@@ -18,30 +22,39 @@
       "title": "NHG-Standaard Urineweginfecties",
       "publisher": "Nederlands Huisartsen Genootschap",
       "url": "https://richtlijnen.nhg.org/standaarden/urineweginfecties",
-      "version": "Actuele online standaard, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
-      "appliesTo": ["strip", "bacteriurie", "gezonde-vrouwen", "leukocyturie", "kweek"],
+      "version": "M05 versie 5.5, juli 2026, p. 18–43 en detail 27",
+      "checkedOn": "2026-12-28",
+      "appliesTo": [
+        "strip",
+        "bacteriurie",
+        "gezonde-vrouwen",
+        "leukocyturie",
+        "kweek",
+        "dipslide",
+        "sediment"
+      ],
       "limitations": [
-        "Gebruik binnen huisartsgeneeskundige context; lokale formulariumkeuzes blijven apart te verantwoorden."
+        "Gebruik binnen huisartsgeneeskundige context; lokale formulariumkeuzes blijven apart te verantwoorden.",
+        "Tabel H2 en detail 27 verschillen over amoxicilline/clavulaanzuur. Bij verminderde nierfunctie de productinformatie en de apotheker raadplegen."
       ]
     },
     "nhg-lab": {
-      "title": "NHG LESA Laboratoriumdiagnostiek: urineweginfecties",
+      "title": "NHG LESA Laboratoriumdiagnostiek, urineweginfecties en hematurie",
       "publisher": "Nederlands Huisartsen Genootschap",
       "url": "https://richtlijnen.nhg.org/landelijke-eerstelijns-samenwerkingsafspraken/laboratoriumdiagnostiek",
-      "version": "Actuele online LESA, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
-      "appliesTo": ["strip", "sediment", "dipslide", "leukocyturie", "kweek"],
+      "version": "Versie 2026.2.1, oktober 2026, p. 153–161 en 182–187",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["strip", "sediment", "dipslide", "leukocyturie", "kweek", "hematurie"],
       "limitations": [
         "Diagnostische testinterpretatie moet samen met klachten, risicogroep en lokale labafspraken worden gebruikt."
       ]
     },
     "nhg-pivmecillinam": {
-      "title": "NHG kennislacune pivmecillinam bij gezonde niet-zwangere vrouwen met cystitis",
+      "title": "NHG • Beperkte herziening Urineweginfecties",
       "publisher": "Nederlands Huisartsen Genootschap",
-      "url": "https://richtlijnen.nhg.org/lacunes/pivmecillinam-bij-gezonde-niet-zwangere-vrouwen-met-cystitis",
-      "version": "Actuele online kennislacune, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
+      "url": "https://www.nhg.org/actueel/beperkt-herzien-nhg-standaard-urineweginfectie/",
+      "version": "NHG-bericht beperkte herziening",
+      "checkedOn": "2026-12-28",
       "appliesTo": ["bacteriurie", "gezonde-vrouwen"],
       "limitations": [
         "Kennislacune ondersteunt terughoudendheid; het is geen zelfstandig doseer- of formulariumprotocol."
@@ -50,10 +63,10 @@
     "verenso-uwi": {
       "title": "Verenso richtlijn Urineweginfecties bij kwetsbare ouderen",
       "publisher": "Verenso",
-      "url": "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/richtlijnen/database/Urineweginfecties/Overzicht-aanbevelingen-richtlijn-Urineweginfecties.pdf",
-      "version": "PDF-richtlijn/aanbevelingen, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
-      "appliesTo": ["bacteriurie", "leukocyturie"],
+      "url": "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf",
+      "version": "Richtlijn 2018, diagnostiek en behandelbeleid bij kwetsbare ouderen zonder verblijfskatheter",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["bacteriurie", "leukocyturie", "strip"],
       "limitations": [
         "Primair gericht op kwetsbare ouderen; vertaling naar algemene huisartsenpopulatie vraagt aparte bronverdediging."
       ]
@@ -61,9 +74,9 @@
     "nvu-hematurie": {
       "title": "NVU richtlijn Hematurie 2023",
       "publisher": "Nederlandse Vereniging voor Urologie",
-      "url": "https://richtlijnendatabase.nl/richtlijn/hematurie/startpagina_bij_de_richtlijn_hematurie_2023.html",
-      "version": "Richtlijn Hematurie 2023, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
+      "url": "https://richtlijnendatabase.nl/richtlijn/hematurie/organisatie_van_zorg_hematurie_2023.html",
+      "version": "Hematurie 2023, organisatie van zorg",
+      "checkedOn": "2026-12-28",
       "appliesTo": ["strip", "hematurie"],
       "limitations": [
         "Urologische vervolgstappen moeten worden afgestemd op leeftijd, risicofactoren en lokale verwijsmogelijkheden."
@@ -73,22 +86,96 @@
       "title": "NVKC/FMS Eenduidige en accurate laboratoriumdiagnostiek bij hematurie",
       "publisher": "Nederlandse Vereniging voor Klinische Chemie en Laboratoriumgeneeskunde / Federatie Medisch Specialisten",
       "url": "https://richtlijnendatabase.nl/richtlijn/eenduidige_en_accurate_laboratoriumdiagnostiek_bij_hematurie/indicatie_en_patientengroep_bij_hematurie.html",
-      "version": "Richtlijnendatabase-module, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
+      "version": "Module indicatie en patiëntengroep, 2022",
+      "checkedOn": "2026-12-28",
       "appliesTo": ["strip", "hematurie"],
       "limitations": [
         "Laboratoriumdiagnostische aanbevelingen dekken niet automatisch volledige urologische triage of behandeling."
       ]
     },
     "nhg-triagewijzer": {
-      "title": "NHG-TriageWijzer: urgentiecategorieen en urinewegproblemen",
+      "title": "NHG-TriageWijzer • Urinewegproblemen (inleiding)",
       "publisher": "Nederlands Huisartsen Genootschap",
       "url": "https://triagewijzer.nhg.org/ingangsklachten/urinewegproblemen",
-      "version": "Actuele online triagewijzer, gecontroleerd 2026-06-01",
-      "checkedOn": "2026-06-01",
+      "version": "Publieke inleiding Urinewegproblemen, geen toegang tot besliscriteria",
+      "checkedOn": "2026-12-28",
       "appliesTo": ["bacteriurie"],
       "limitations": [
-        "Triage-urgentie ondersteunt veilige routering; behandeladvies blijft afhankelijk van rol en klinische beoordeling."
+        "Alleen toepassingsgebied en zwangerschap gecontroleerd. De app stelt geen definitieve urgentie vast."
+      ]
+    },
+    "lab-kweek": {
+      "title": "Uitwerken urinekweek",
+      "publisher": "Richtlijnendatabase",
+      "url": "https://richtlijnendatabase.nl/richtlijn/urineweginfecties_uwi_bij_volwassenen/technische_uitwerking_urinekweken_bij_rl_uwi_volwassenen/uitwerken_urinekweek_bij_rl_uwi.html",
+      "version": "UWI bij volwassenen, 2024",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["kweek"],
+      "limitations": ["Laboratoriumcriteria zijn geen zelfstandige behandelgrenzen."]
+    },
+    "lab-dipslide": {
+      "title": "Dipslide",
+      "publisher": "Richtlijnendatabase",
+      "url": "https://richtlijnendatabase.nl/richtlijn/urineweginfecties_uwi_bij_volwassenen/technische_uitwerking_urinekweken_bij_rl_uwi_volwassenen/dipslide_bij_rl_uwi.html",
+      "version": "UWI bij volwassenen, 2024",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["dipslide"],
+      "limitations": ["Betreft inzending bij kweekindicatie."]
+    },
+    "uricult": {
+      "title": "Uricult",
+      "publisher": "Aidian",
+      "url": "https://www.aidian.eu/microbiology/uricult/uricult-tests",
+      "version": "Productinformatie CLED en MacConkey",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["dipslide"],
+      "limitations": ["Afleeswijze van dit product, geen klinische afkapwaarde."]
+    },
+    "nvk-uwi": {
+      "title": "UWI bij kinderen",
+      "publisher": "NVK",
+      "url": "https://richtlijnendatabase.nl/gerelateerde_documenten/f/19964/Samenvattingskaart%20UWI%20bij%20kinderen.pdf",
+      "version": "Samenvattingskaart, verwijzing",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["leukocyturie", "bacteriurie"],
+      "limitations": ["Alleen verwijzing onder drie maanden gecontroleerd."]
+    },
+    "cbg-amox": {
+      "title": "Amoxicilline/clavulaanzuur 875/125 mg",
+      "publisher": "CBG",
+      "url": "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf",
+      "version": "SmPC RVG 116014, rubriek 4.2",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["bacteriurie"],
+      "limitations": ["Creatinineklaring is niet zonder meer gelijk aan eGFR."]
+    },
+    "cbg-fos": {
+      "title": "Fosfomycine Sandoz 3 g",
+      "publisher": "CBG",
+      "url": "https://www.geneesmiddeleninformatiebank.nl/smpc/h121956_smpc.pdf",
+      "version": "SmPC RVG 121956, rubriek 4.2",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["bacteriurie", "gezonde-vrouwen"],
+      "limitations": ["Controleer de nierfunctie en indicatie voor het gekozen preparaat."]
+    },
+    "nts": {
+      "title": "Wat is NTS?",
+      "publisher": "Nederlandse Triage Standaard",
+      "url": "https://www.de-nts.nl/home/wat-is-nts/",
+      "version": "Publieke urgentiedefinities",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["bacteriurie"],
+      "limitations": ["Onderbouwt terminologie, geen patiëntspecifieke toewijzing."]
+    },
+    "cbg-amox-child": {
+      "title": "Amoxicilline/clavulaanzuur bij kinderen",
+      "publisher": "CBG",
+      "url": "https://www.geneesmiddeleninformatiebank.nl/smpc/h24816_smpc.pdf",
+      "version": "SmPC RVG 24816, rubriek 4.2",
+      "checkedOn": "2026-12-28",
+      "appliesTo": ["bacteriurie"],
+      "limitations": [
+        "Alleen de gewichtsgrens bij 40 kg. Controleer de indicatiespecifieke dagdosering en duur apart."
       ]
     }
   },
@@ -245,7 +332,7 @@
           "verdict": "supported",
           "sourceIds": ["nhg-lab"]
         },
-        "other.noConclusiveAbnormality": {
+        "other.negativeSediment": {
           "claim": "Negatief sediment maakt bacteriele UWI onwaarschijnlijk; bij persisterende klachten volgt andere diagnostiek, inclusief NHG ketamine-alert.",
           "verdict": "supported",
           "sourceIds": ["nhg-uwi", "nhg-lab"]
@@ -262,13 +349,20 @@
     "leukocyturie": {
       "claim": "Geisoleerde leukocyturie wordt gescheiden naar katheter, kind, kwetsbare oudere en overige patienten om overbehandeling te voorkomen.",
       "verdict": "supported",
-      "sourceIds": ["nhg-uwi", "nhg-lab", "verenso-uwi"],
+      "sourceIds": ["nhg-uwi", "nhg-lab", "verenso-uwi", "nvk-uwi"],
       "questions": {
         "q_leuk_population": {
           "claim": "Katheterstatus, kinderleeftijd en kwetsbare oudere status bepalen of kweek, uitsluiten of aanvullend onderzoek passend is.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "verenso-uwi"],
-          "optionValues": ["cad", "child", "elderlySymptomatic", "elderlyAsymptomatic", "none"]
+          "sourceIds": ["nhg-uwi", "verenso-uwi", "nvk-uwi"],
+          "optionValues": [
+            "infant",
+            "cad",
+            "child",
+            "elderlySymptomatic",
+            "elderlyAsymptomatic",
+            "none"
+          ]
         },
         "q_leuk_followup_general": {
           "claim": "Bij overige patienten zijn dipslide, sediment of kweek geldige vervolgonderzoeken na negatieve nitriet en positieve leukocyten.",
@@ -285,14 +379,19 @@
       },
       "results": {
         "leukocytes.cad": {
-          "claim": "Bij katheterpatienten wordt niet behandeld op leukocyturie alleen; diagnose UWI vraagt kliniek en bij weefselinvasie kweek.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+          "claim": "Leukocyten bij een verblijfskatheter bewijzen geen infectie. Beoordeel alarmsignalen.",
+          "verdict": "safety-note",
+          "sourceIds": ["verenso-uwi", "nhg-uwi"]
         },
         "leukocytes.noCulture": {
           "claim": "Kwetsbare ouderen zonder urineweggerelateerde klachten of weefselinvasie krijgen geen antibiotica voor asymptomatische bacteriurie/leukocyturie.",
           "verdict": "supported",
           "sourceIds": ["verenso-uwi"]
+        },
+        "referral.infant": {
+          "claim": "Kinderen jonger dan drie maanden met verdenking UWI vragen directe beoordeling en overleg over verwijzing.",
+          "verdict": "scope-guard",
+          "sourceIds": ["nvk-uwi"]
         }
       },
       "resultGroups": [
@@ -309,25 +408,25 @@
     "kweek": {
       "claim": "De kweek-flow beoordeelt positieve, ambigue en negatieve urinekweekuitslagen en routeert alleen overtuigende bacteriegroei naar UWI-beleid.",
       "verdict": "supported",
-      "sourceIds": ["nhg-uwi", "nhg-lab"],
+      "sourceIds": ["nhg-uwi", "nhg-lab", "lab-kweek"],
       "questions": {
         "q_kweek_result": {
-          "claim": "Kweekuitslagen worden gescheiden naar significante groei, lage groei met klinische verdenking en negatieve kweek.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "nhg-lab"],
+          "claim": "Volg het laboratoriumoordeel. Een laag kiemgetal of mengflora is niet gelijk aan geen groei.",
+          "verdict": "safety-note",
+          "sourceIds": ["lab-kweek", "nhg-lab"],
           "optionValues": ["positive", "ambiguous", "negative"]
         }
       },
       "results": {
         "other.ambiguousCulture": {
-          "claim": "Lage groei met aanhoudende verdenking kan overleg met arts-microbioloog rechtvaardigen.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "nhg-lab"]
+          "claim": "Onduidelijke groei vereist beoordeling in context en zo nodig overleg.",
+          "verdict": "safety-note",
+          "sourceIds": ["lab-kweek"]
         },
         "other.noUrineTractInfection": {
-          "claim": "Negatieve kweek sluit bacteriele UWI met voldoende zekerheid uit; bij persisterende dysurie volgt differentiaaldiagnostiek, inclusief NHG ketamine-alert.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "nhg-lab"]
+          "claim": "Geen groei toont geen bacteriële infectie aan. Herbeoordeel bij aanhoudende klachten.",
+          "verdict": "safety-note",
+          "sourceIds": ["lab-kweek", "nhg-uwi"]
         }
       },
       "redirects": {
@@ -339,14 +438,14 @@
       }
     },
     "hematurie": {
-      "claim": "Hematurie wordt onderscheiden in zichtbare hematurie, hematurie met proteinurie en microscopische hematurie vanwege verschillende follow-up en verwijspaden.",
+      "claim": "Beoordeel onverklaarde niet-zichtbare hematurie met sediment, eGFR en ACR. Leeftijd, risicofactoren en nierafwijkingen bepalen verwijzing of herhaling na 6 maanden.",
       "verdict": "supported",
-      "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab", "nhg-uwi"],
+      "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab", "nhg-uwi", "nhg-lab"],
       "questions": {
         "q_hematuria_type": {
           "claim": "Type hematurie is het minimale onderscheid dat nodig is voor vervolgdiagnostiek.",
           "verdict": "supported",
-          "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab"],
+          "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab", "nhg-lab"],
           "optionValues": ["visible", "proteinuria", "microscopic"]
         }
       },
@@ -356,7 +455,7 @@
           "keys": ["blood.visibleHematuria", "blood.proteinuria", "blood.microscopicHematuria"],
           "claim": "Zichtbare hematurie, proteïnurie en persisterende microscopische hematurie vragen aanvullende diagnostiek of verwijzing afhankelijk van risico en nefrologische signalen.",
           "verdict": "supported",
-          "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab"]
+          "sourceIds": ["nvu-hematurie", "nvkc-hematurie-lab", "nhg-lab"]
         }
       ],
       "redirects": {}
@@ -367,10 +466,10 @@
       "sourceIds": ["nhg-uwi", "nhg-pivmecillinam"],
       "questions": {
         "q_gv_checklist": {
-          "claim": "Alle zeven NHG-criteria zijn nodig om zonder urineonderzoek een waarschijnlijkheidsdiagnose cystitis te stellen.",
+          "claim": "Controleer de doelgroep vanaf 12 jaar, de zes NHG-criteria en het ontbreken van tekenen van weefselinvasie.",
           "verdict": "supported",
           "sourceIds": ["nhg-uwi"],
-          "optionValues": ["1", "2", "3", "4", "5", "6", "7"]
+          "optionValues": ["8", "1", "2", "3", "4", "5", "6", "7"]
         },
         "q_gv_treatment": {
           "claim": "Afwachten, nitrofurantoine, fosfomycine en trimethoprim volgen het NHG-beleid; pivmecillinam is bewust geen standaardoptie vanwege lage/zeer lage bewijszekerheid en terughoudend advies.",
@@ -397,27 +496,21 @@
           ],
           "claim": "De behandelopties voor gezonde niet-zwangere vrouwen volgen het NHG-stappenplan en bevatten geen overbodige pivmecillinam-optie.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "nhg-pivmecillinam"]
+          "sourceIds": ["nhg-uwi", "nhg-pivmecillinam", "cbg-fos"]
         }
       ],
       "redirects": {}
     },
     "dipslide": {
-      "claim": "De dipslide-flow gebruikt MacConkey en CLED-groei om positieve bacteriegroei naar UWI-beleid te sturen en negatieve groei af te sluiten.",
-      "verdict": "supported",
-      "sourceIds": ["nhg-uwi", "nhg-lab"],
+      "claim": "De totale koloniedichtheid op CLED bepaalt de route. Bij onbetrouwbare aflezing volgt geen classificatie.",
+      "verdict": "safety-note",
+      "sourceIds": ["uricult", "nhg-lab", "lab-dipslide"],
       "questions": {
-        "q_ds_macconkey": {
-          "claim": "MacConkey-groei op gramnegatieve verwekkers ondersteunt bacteriurie.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-lab"],
-          "optionValues": ["positive", "negative"]
-        },
         "q_ds_cled": {
-          "claim": "CLED beoordeelt kolonievormende eenheden als vervolg wanneer MacConkey negatief is.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-lab"],
-          "optionValues": ["positive", "negative"]
+          "claim": "Beoordeel het totale kiemgetal op CLED en niet uitsluitend groei op MacConkey.",
+          "verdict": "safety-note",
+          "sourceIds": ["uricult", "nhg-lab"],
+          "optionValues": ["positive", "negative", "uncertain"]
         }
       },
       "results": {
@@ -425,6 +518,11 @@
           "claim": "Negatieve dipslide maakt UWI onwaarschijnlijk.",
           "verdict": "supported",
           "sourceIds": ["nhg-uwi", "nhg-lab"]
+        },
+        "other.uncertainDipslide": {
+          "claim": "Bij twijfel geen diagnose stellen. Bij kweekindicatie bij voorkeur urine insturen.",
+          "verdict": "safety-note",
+          "sourceIds": ["lab-dipslide", "uricult"]
         }
       },
       "redirects": {
@@ -438,13 +536,13 @@
     "bacteriurie": {
       "claim": "De bacteriurie-flow classificeert cystitis versus weefselinvasie en splitst beleid naar NHG/Verenso-patientgroepen, katheterstatus, geslacht, zwangerschap en leeftijd.",
       "verdict": "supported",
-      "sourceIds": ["nhg-uwi", "verenso-uwi", "nhg-triagewijzer"],
+      "sourceIds": ["nhg-uwi", "verenso-uwi", "nhg-triagewijzer", "nvk-uwi"],
       "questions": {
         "q_bac_tissue": {
           "claim": "Onderscheid tussen lokale cystitis en UWI met tekenen van weefselinvasie is de primaire NHG-indeling.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"],
-          "optionValues": ["local", "tissueInvasion"]
+          "sourceIds": ["nhg-uwi", "nvk-uwi"],
+          "optionValues": ["local", "tissueInvasion", "asymptomatic", "infant", "childUrgent"]
         },
         "q_bac_risk": {
           "claim": "Risicogroepen zoals diabetes/verminderde weerstand, afwijkingen urinewegen, neurologische blaasstoornis, kwetsbare ouderen, zwangerschap, mannen en kinderen bepalen beleid.",
@@ -455,6 +553,7 @@
             "vulnerable_diabetes_immunocompromised",
             "vulnerable_renal_urologic",
             "vulnerable_neurologic_bladder",
+            "complex",
             "elderly",
             "pregnant",
             "men",
@@ -516,16 +615,16 @@
           "optionValues": ["0", "1"]
         },
         "q_bac_tx_local_elderly_vuln": {
-          "claim": "Kwetsbare oudere vrouwen met meerdere/ernstige urinewegklachten volgen terughoudend maar behandelbaar Verenso/NHG beleid.",
-          "verdict": "supported",
+          "claim": "Onderscheid het Verenso-beleid voor kwetsbare ouderen zonder verblijfskatheter van de algemene NHG-opties. Controleer het lokale protocol.",
+          "verdict": "scope-guard",
           "sourceIds": ["verenso-uwi", "nhg-uwi"],
-          "optionValues": ["0", "1", "2"]
+          "optionValues": ["verenso", "0", "1", "2"]
         },
         "q_bac_tx_local_elderly_men": {
-          "claim": "Kwetsbare oudere mannen volgen de mannenroute wanneer behandeling geindiceerd is.",
-          "verdict": "supported",
+          "claim": "Onderscheid het Verenso-beleid voor kwetsbare ouderen zonder verblijfskatheter van de algemene NHG-opties. Controleer het lokale protocol.",
+          "verdict": "scope-guard",
           "sourceIds": ["verenso-uwi", "nhg-uwi"],
-          "optionValues": ["0", "1"]
+          "optionValues": ["verenso", "0", "1"]
         },
         "q_bac_tx_ti_healthy": {
           "claim": "Weefselinvasie bij gezonde vrouwen vraagt middelen met weefselpenetratie.",
@@ -564,16 +663,16 @@
           "optionValues": ["0", "1", "2"]
         },
         "q_bac_tx_ti_elderly_woman": {
-          "claim": "Kwetsbare oudere vrouwen met weefselinvasie volgen Verenso/NHG beleid met lokale resistentie/kweekcontext.",
-          "verdict": "supported",
+          "claim": "Onderscheid het Verenso-beleid voor kwetsbare ouderen zonder verblijfskatheter van de algemene NHG-opties. Controleer het lokale protocol.",
+          "verdict": "scope-guard",
           "sourceIds": ["verenso-uwi", "nhg-uwi"],
-          "optionValues": ["0", "1", "2"]
+          "optionValues": ["verenso", "0", "1", "2"]
         },
         "q_bac_tx_ti_elderly_men": {
-          "claim": "Kwetsbare oudere mannen met weefselinvasie volgen Verenso/NHG mannenbeleid.",
-          "verdict": "supported",
+          "claim": "Onderscheid het Verenso-beleid voor kwetsbare ouderen zonder verblijfskatheter van de algemene NHG-opties. Controleer het lokale protocol.",
+          "verdict": "scope-guard",
           "sourceIds": ["verenso-uwi", "nhg-uwi"],
-          "optionValues": ["0", "1", "2"]
+          "optionValues": ["verenso", "0", "1", "2"]
         },
         "q_bac_tx_ti_vuln_cath": {
           "claim": "Risicogroepen met katheter en weefselinvasie volgen katheter- en kweekbeleid met middelen die weefselspiegels halen.",
@@ -586,9 +685,9 @@
         {
           "id": "triageUrgency",
           "keys": ["triage.u2", "triage.u3"],
-          "claim": "Triagist-uitkomsten beperken zich tot urgentie en spreekuurverwijzing; U2/U3-labels volgen publieke NHG-TriageWijzer urgentiecategorieen en klinische UWI-risico-inschatting.",
-          "verdict": "supported",
-          "sourceIds": ["nhg-triagewijzer", "nhg-uwi", "verenso-uwi"]
+          "claim": "De historische routesleutels blijven geldig. Bepaal urgentie met het triageprotocol en neem bij mogelijke zwangerschap de passende ingangsklacht mee.",
+          "verdict": "scope-guard",
+          "sourceIds": ["nhg-triagewijzer", "nts", "nhg-uwi"]
         },
         {
           "id": "noAntibiotics",
@@ -614,21 +713,21 @@
           ],
           "claim": "Lokale cystitis bij gezonde niet-zwangere vrouwen volgt afwachten en NHG-antibiotica in volgorde; pivmecillinam blijft buiten het standaardpad.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "nhg-pivmecillinam"]
+          "sourceIds": ["nhg-uwi", "nhg-pivmecillinam", "cbg-fos"]
         },
         {
           "id": "localVulnerable",
           "keys": ["uti.local.vulnerable.0", "uti.local.vulnerable.1", "uti.local.vulnerable.2"],
           "claim": "Lokale cystitis bij risicogroepen volgt NHG-behandelopties en kweekbeleid.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"]
+          "sourceIds": ["nhg-uwi", "cbg-fos"]
         },
         {
           "id": "localPregnant",
           "keys": ["uti.local.pregnant.0", "uti.local.pregnant.1"],
           "claim": "Lokale cystitis bij zwangeren volgt NHG-behandelopties; nitrofurantoine bevat de veiligheidscheck vanaf 36 weken.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"]
+          "sourceIds": ["nhg-uwi", "cbg-amox"]
         },
         {
           "id": "localMen",
@@ -653,7 +752,7 @@
           ],
           "claim": "Weefselinvasie bij gezonde vrouwen gebruikt NHG-middelen met weefselpenetratie en follow-up.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"]
+          "sourceIds": ["nhg-uwi", "cbg-amox"]
         },
         {
           "id": "tissueVulnerable",
@@ -664,7 +763,7 @@
           ],
           "claim": "Weefselinvasie bij kwetsbare/risicopatienten gebruikt NHG/Verenso opties met kweekgestuurde stroomlijning.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+          "sourceIds": ["nhg-uwi", "verenso-uwi", "cbg-amox"]
         },
         {
           "id": "tissueMen",
@@ -675,14 +774,14 @@
           ],
           "claim": "Weefselinvasie/prostatitis bij mannen volgt NHG-opties en duur.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"]
+          "sourceIds": ["nhg-uwi", "cbg-amox"]
         },
         {
           "id": "tissueChildren",
           "keys": ["uti.tissueInvasion.children.0", "uti.tissueInvasion.children.1"],
           "claim": "Weefselinvasie bij kinderen volgt kind-specifiek NHG-beleid en verwijzing/follow-up.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi"]
+          "sourceIds": ["nhg-uwi", "cbg-amox-child"]
         },
         {
           "id": "tissueCatheterWomen",
@@ -693,7 +792,7 @@
           ],
           "claim": "Kathetergerelateerde UWI met weefselinvasie bij vrouwen volgt kathetervervanging/kweek en empirische opties.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+          "sourceIds": ["nhg-uwi", "verenso-uwi", "cbg-amox"]
         },
         {
           "id": "tissueCatheterMen",
@@ -704,10 +803,39 @@
           ],
           "claim": "Kathetergerelateerde UWI met weefselinvasie bij mannen volgt kathetervervanging/kweek en mannenbeleid.",
           "verdict": "supported",
-          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+          "sourceIds": ["nhg-uwi", "verenso-uwi", "cbg-amox"]
+        },
+        {
+          "id": "verensoTreatment",
+          "keys": ["uti.verenso.local", "uti.verenso.invasive"],
+          "claim": "Verenso zonder verblijfskatheter onderscheidt cystitis en weefselinvasie. Behandelduur verschilt van de algemene routes.",
+          "verdict": "supported",
+          "sourceIds": ["verenso-uwi"]
         }
       ],
-      "redirects": {}
+      "redirects": {},
+      "results": {
+        "referral.infant": {
+          "claim": "Kinderen jonger dan drie maanden met verdenking UWI vragen directe beoordeling en overleg over verwijzing.",
+          "verdict": "scope-guard",
+          "sourceIds": ["nvk-uwi"]
+        },
+        "referral.complex": {
+          "claim": "Bij overlappende risicogroepen is individueel beleid nodig.",
+          "verdict": "scope-guard",
+          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+        },
+        "other.asymptomatic": {
+          "claim": "Zonder passende klachten geen standaardroute voor cystitis. Let op uitzonderingssituaties.",
+          "verdict": "scope-guard",
+          "sourceIds": ["nhg-uwi", "verenso-uwi"]
+        },
+        "referral.child": {
+          "claim": "Directe beoordeling door de kinderarts bij alarmsignalen of onvoldoende herstel binnen 48 uur.",
+          "sourceIds": ["nhg-uwi"],
+          "verdict": "supported"
+        }
+      }
     }
   }
 }

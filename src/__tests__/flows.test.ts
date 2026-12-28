@@ -164,14 +164,14 @@ describe("critical clinical flow paths", () => {
     [
       "dipslide positive redirects to bacteriurie",
       "dipslide",
-      { q_ds_macconkey: answer("positive"), _role: "triagist" },
+      { q_ds_cled: answer("positive"), _role: "triagist" },
       { type: "redirect", target: "bacteriurie", raw: "redirect:bacteriurie" },
     ],
     [
       "healthy-women all criteria and nitrofurantoin resolves",
       "gezonde-vrouwen",
       {
-        q_gv_checklist: ["1", "2", "3", "4", "5", "6", "7"].map(answer),
+        q_gv_checklist: ["8", "1", "2", "3", "4", "5", "6", "7"].map(answer),
         q_gv_treatment: answer("1"),
         _role: "behandelaar",
       },
@@ -179,6 +179,138 @@ describe("critical clinical flow paths", () => {
     ],
   ])("%s", (_name, flowId, answers, expected) => {
     expectOutcome(flowId as string, answers as AnswerMap, expected as TypedOutcome);
+  });
+
+  it.each([
+    ["bacteriurie", "q_bac_tissue", "asymptomatic", "other.asymptomatic"],
+    ["bacteriurie", "q_bac_tissue", "childUrgent", "referral.child"],
+    ["bacteriurie", "q_bac_tissue", "infant", "referral.infant"],
+    ["leukocyturie", "q_leuk_population", "infant", "referral.infant"],
+    ["dipslide", "q_ds_cled", "uncertain", "other.uncertainDipslide"],
+    ["sediment", "q_sed_bacteruria", "negative", "other.negativeSediment"],
+    ["kweek", "q_kweek_result", "ambiguous", "other.ambiguousCulture"],
+  ])("%s routes %s=%s safely for both roles", (id, field, value, key) => {
+    for (const role of ["triagist", "behandelaar"]) {
+      expectOutcome(
+        id,
+        { [field]: answer(value), _role: role },
+        { type: "result", key, raw: `result:${key}` },
+      );
+      expect(getFlow(id).results[key]).not.toHaveProperty("treatment");
+    }
+  });
+
+  it("requires explicit eligibility even with all seven symptoms and history criteria", () => {
+    expectOutcome(
+      "gezonde-vrouwen",
+      { q_gv_checklist: ["1", "2", "3", "4", "5", "6", "7"].map(answer), _role: "behandelaar" },
+      { type: "result", key: "other.ruleNotApplicable", raw: "result:other.ruleNotApplicable" },
+    );
+  });
+
+  it.each([
+    ["local", "triage.u3"],
+    ["tissueInvasion", "triage.u2"],
+  ])("triage ends before prescribing for %s", (status, key) => {
+    expectOutcome(
+      "bacteriurie",
+      { q_bac_tissue: answer(status), _role: "triagist" },
+      { type: "result", key, raw: `result:${key}` },
+    );
+    expect(getFlow("bacteriurie").results[key]).not.toHaveProperty("urgency");
+  });
+
+  it("keeps the Verenso outcome separate from general cystitis advice", () => {
+    expectOutcome(
+      "bacteriurie",
+      {
+        q_bac_tissue: answer("local"),
+        q_bac_risk: answer("elderly"),
+        q_bac_elderly: answer("symptomatic_multiple"),
+        q_bac_sex: answer("female"),
+        q_bac_tx_local_elderly_vuln: answer("verenso"),
+        _role: "behandelaar",
+      },
+      { type: "result", key: "uti.verenso.local", raw: "result:uti.verenso.local" },
+    );
+    expect(getFlow("bacteriurie").results["uti.verenso.local"]).toMatchObject({
+      treatment: expect.stringContaining("5 dagen"),
+    });
+  });
+
+  it("prevents conflicting content on shared result URLs", () => {
+    const results = new Map<string, unknown>();
+    for (const [, flow] of flows) {
+      for (const [key, result] of Object.entries(flow.results)) {
+        if (results.has(key)) expect(result, key).toEqual(results.get(key));
+        results.set(key, result);
+      }
+    }
+  });
+
+  it("keeps the sediment boundary and avoids inverted renal advice", () => {
+    expect(getFlow("sediment").questions[0]?.options[0]?.text).toContain("20 of meer");
+    for (const [, flow] of flows) {
+      for (const result of Object.values(flow.results)) {
+        expect(JSON.stringify(result)).not.toMatch(
+          /875\/125 mg 2 dd|met volle blaas|afspraak ingepland/,
+        );
+      }
+    }
+  });
+
+  it.each(["local", "tissueInvasion"])(
+    "stops at clinical review for a child with a catheter (%s)",
+    (status) => {
+      expectOutcome(
+        "bacteriurie",
+        {
+          q_bac_tissue: answer(status),
+          q_bac_risk: answer("children"),
+          q_bac_catheter: answer("yes"),
+          _role: "behandelaar",
+        },
+        { type: "result", key: "referral.complex", raw: "result:referral.complex" },
+      );
+    },
+  );
+
+  it("keeps catheter advice for women with renal risk and tissue invasion", () => {
+    expectOutcome(
+      "bacteriurie",
+      {
+        q_bac_tissue: answer("tissueInvasion"),
+        q_bac_risk: answer("vulnerable_renal_urologic"),
+        q_bac_catheter: answer("yes"),
+        q_bac_tx_ti_vuln_cath: answer("1"),
+        _role: "behandelaar",
+      },
+      {
+        type: "result",
+        key: "uti.tissueInvasion.cadWoman.1",
+        raw: "result:uti.tissueInvasion.cadWoman.1",
+      },
+    );
+  });
+
+  it("preserves NHG medication exceptions and follow-up", () => {
+    const results = getFlow("bacteriurie").results;
+    for (const [key, result] of Object.entries(results)) {
+      const copy = JSON.stringify(result);
+      if (copy.includes("Fosfomycine, eenmalig")) {
+        expect(copy, key).not.toContain("2 g)");
+        expect(copy, key).toContain("3 g, 2–3 uur");
+      }
+      if (copy.includes("2 dd 960 mg")) expect(copy, key).toContain("2–7 dagen");
+      if (copy.includes("Ciprofloxacine,")) expect(copy, key).toContain("elke 24 uur");
+    }
+    expect(results["uti.tissueInvasion.children.0"]).toMatchObject({
+      warnings: expect.stringContaining("benzylalcohol"),
+      treatment: expect.stringContaining("maximaal 1500/375"),
+    });
+    expect(getFlow("hematurie").results["blood.microscopicHematuria"]).toMatchObject({
+      testAfterTreatment: expect.stringContaining("sediment, eGFR en ACR na 6 maanden"),
+    });
   });
 
   it("documents nitrofurantoin pregnancy contraindication from 36 weeks", () => {
@@ -196,7 +328,7 @@ describe("critical clinical flow paths", () => {
   it("surfaces ketamine-related differential diagnosis on unexplained negative UWI outcomes", () => {
     const results = [
       getFlow("strip").results["other.noConclusiveAbnormality"],
-      getFlow("sediment").results["other.noConclusiveAbnormality"],
+      getFlow("sediment").results["other.negativeSediment"],
       getFlow("kweek").results["other.noUrineTractInfection"],
       getFlow("gezonde-vrouwen").results["other.ruleNotApplicable"],
     ] as Array<{ documentation?: string; explainer?: string }>;

@@ -1,8 +1,8 @@
 id: sediment
-version: '1'
+version: '2'
 name: Sediment
-title: Urine sediment
-description: Beoordeling van het urine sediment.
+title: Urinesediment
+description: Beoordeling van het urinesediment.
 category: diagnostiek
 audience: [behandelaar, triagist]
 domain: urineonderzoek
@@ -17,43 +17,41 @@ questions:
     id: q_sed_bacteruria
     text: Bacteriurie?
     type: select
-    description: "Beoordeel het aantal bacteriën per gezichtsveld bij 400x vergroting."
+    description: "Kies bij plaveiselepitheel eerst de optie voor contaminatie. Beoordeel anders het aantal bacteriën per gezichtsveld bij 400× vergroting. Gebruik deze methode alleen vanaf 12 jaar en bij voldoende ervaring met microscopie."
     options:
       - id: o_sed_positive
-        text: Meer dan 20 bacteriën per gezichtveld
+        text: 20 of meer bacteriën per gezichtsveld
         value: positive
       - id: o_sed_contaminated
-        text: Veel plaveiselepitheel
+        text: Plaveiselepitheel aanwezig
         value: contaminated
       - id: o_sed_negative
-        text: Minder dan 20 bacteriën per gezichtveld
+        text: Minder dan 20 bacteriën per gezichtsveld
         value: negative
 
 steps:
   - id: s_sed_1
-    title: Sediment beoordeling
+    title: Beoordeling sediment
     questions: [bacteruria]
 
 results:
   other.contaminatedSediment:
-    title: "Sediment: Vervuild monster"
-    description: "Herhaal test."
-    documentation: "Het urine sediment was niet te betrouwbaar te interpreteren en moet herhaald worden."
-    explainer: "De aanwezigheid van plaveiselepitheel duidt op contaminatie en maakt de beoordeling onbetrouwbaar."
+    title: "Mogelijk verontreinigd monster"
+    description: "Herhaal het onderzoek met een nieuw monster."
+    documentation: "Plaveiselepitheel aanwezig in het urinesediment. Nieuw monster nodig voor betrouwbare beoordeling."
+    explainer: "Plaveiselepitheel aanwezig kan wijzen op verontreiniging bij de afname."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: aanvullend onderzoek"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-aanvullend-onderzoek"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
-  other.noConclusiveAbnormality:
-    title: "Geen afwijkingen gevonden"
-    description: "Geen urineweginfectie gevonden."
-    documentation: "Het urine sediment toonde minder dan 20 bacteriën per gezichtsveld. De kans op een urineweginfectie is verwaarloosbaar, bij aanhoudende klachten moeten andere oorzaken worden overwogen. Overweeg bij onverklaarde, therapieresistente of recidiverende dysurie, vooral bij jongvolwassenen, ook ketamine-gerelateerde urologische klachten."
-    explainer: "Het sediment toont geen aanwijzingen voor een bacteriële urineweginfectie. Bij aanhoudende klachten moeten andere oorzaken worden overwogen. Wees bij onverklaarde, therapieresistente of recidiverende dysurie, vooral bij jongvolwassenen, alert op ketamine-gerelateerde urologische klachten."
+  other.negativeSediment:
+    title: "Urinesediment onder de afkapwaarde"
+    description: "Een urineweginfectie is minder waarschijnlijk."
+    documentation: "Minder dan 20 bacteriën per gezichtsveld bij 400× vergroting. Bij aanhoudende klachten herbeoordelen."
+    explainer: "Vraag bij blijvende verdenking een urinekweek met resistentiebepaling aan. Denk bij onverklaarde of terugkerende dysurie ook aan ketaminegebruik."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
-      - name: "Verenso Richtlijn Urineweginfecties: klinische verschijnselen bij kwetsbare ouderen"
-        url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
 logic:
   - when: ["bacteruria == positive"]
@@ -61,4 +59,4 @@ logic:
   - when: ["bacteruria == contaminated"]
     show: other.contaminatedSediment
   - when: ["bacteruria == negative"]
-    show: other.noConclusiveAbnormality
+    show: other.negativeSediment

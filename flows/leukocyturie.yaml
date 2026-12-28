@@ -1,5 +1,5 @@
 id: leukocyturie
-version: '1'
+version: '2'
 title: Leukocyturie
 description: Beoordeling bij geïsoleerde leukocyturie (nitriet negatief, leukocyten positief).
 category: vervolgonderzoek
@@ -9,20 +9,23 @@ recommendedStart: false
 metadata:
   landingOrder: 120
   landingSection: secondary
-  landingDescription: Geïsoleerde leukocyturie
+  landingDescription: Bij negatief nitriet
 
 questions:
   population:
     id: q_leuk_population
     text: Behoort patiënt tot een van deze groepen?
     type: select
-    description: "Één zeer hinderlijk danwel twee of meer urineweggerelateerde symptomen: dysurie (pijn bij het plassen), (loze) mictiedrang, frequente mictie, urine-incontinentie, (zichtbare) urethrale pusafscheiding. [Zie definities en begrippen.](https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1)"
+    description: "Let bij kwetsbare ouderen op nieuwe klachten zoals pijn bij het plassen, aandrang of vaker plassen. Vraag bij koorts, koude rillingen, flankpijn of een delier direct om medische beoordeling."
     options:
+      - id: o_leuk_infant
+        text: Baby jonger dan 3 maanden
+        value: infant
       - id: o_leuk_cad
-        text: Patiënt heeft CAD (ongeacht groep)
+        text: Patiënt met een verblijfskatheter
         value: cad
       - id: o_leuk_child
-        text: Een kind jonger dan 12 jaar
+        text: Een kind vanaf 3 maanden tot 12 jaar
         value: child
       - id: o_leuk_elderly_symptoms
         text: Een kwetsbare oudere (met urineweggerelateerde klachten of tekenen van weefselinvasie)
@@ -36,9 +39,9 @@ questions:
 
   followUpGeneral:
     id: q_leuk_followup_general
-    text: Welk vervolgonderzoek wordt geboden?
+    text: Welk vervolgonderzoek is aangewezen?
     type: select
-    description: "[Testeigenschappen](https://richtlijnen.nhg.org/landelijke-eerstelijns-samenwerkingsafspraken/laboratoriumdiagnostiek#volledige-tekst-urineweginfecties)"
+    description: "Een dipslide heeft de voorkeur boven sediment. Kweek bij weefselinvasie, risicogroepen of antibiotische profylaxe. Laat de arts bij verhoogd risico direct beoordelen of behandeling al nodig is. [Testeigenschappen](https://richtlijnen.nhg.org/landelijke-eerstelijns-samenwerkingsafspraken/laboratoriumdiagnostiek#volledige-tekst-urineweginfecties)"
     conditions:
       - if: "population == none"
     options:
@@ -46,7 +49,7 @@ questions:
         text: Dipslide
         value: dipslide
       - id: o_leuk_fu_sediment
-        text: Urine sediment
+        text: Urinesediment
         value: urineSediment
       - id: o_leuk_fu_culture
         text: Urinekweek
@@ -54,9 +57,9 @@ questions:
 
   followUpChild:
     id: q_leuk_followup_child
-    text: Welk vervolgonderzoek wordt geboden?
+    text: Welk vervolgonderzoek is aangewezen?
     type: select
-    description: "[Testeigenschappen](https://richtlijnen.nhg.org/landelijke-eerstelijns-samenwerkingsafspraken/laboratoriumdiagnostiek#volledige-tekst-urineweginfecties)"
+    description: "Gebruik bij kinderen onder 12 jaar geen sediment. Neem bij een urineweginfectie altijd urine af voor kweek en resistentiebepaling vóór antibiotica. Overleg direct bij braken of ernstig ziek zijn. [Testeigenschappen](https://richtlijnen.nhg.org/landelijke-eerstelijns-samenwerkingsafspraken/laboratoriumdiagnostiek#volledige-tekst-urineweginfecties)"
     conditions:
       - if: "population == child"
     options:
@@ -76,54 +79,65 @@ steps:
     questions: [followUpGeneral, followUpChild]
 
 results:
-  leukocytes.cad:
-    title: "Leukocyturie: CAD patiënt"
-    description: "Behandeling is niet nodig."
-    documentation: "Behandeling is niet nodig in afwezigheid van tekenen van weefselinvasie (koorts, algehele malaise, (koude) rillingen, flank- of perineumpijn, een delier)"
-    explainer: "Behandeling van asymptomatische bacteriurie wordt in alle patiëntgroepen, met uitzondering van zwangeren, afgeraden."
+  referral.infant:
+    title: "Baby jonger dan 3 maanden"
+    description: "Overleg direct met de arts voor verwijzing naar de kinderarts bij verdenking op een urineweginfectie."
+    documentation: "Verdenking urineweginfectie bij een baby jonger dan 3 maanden. Direct overleg over verwijzing naar de kinderarts."
+    explainer: "Wacht bij deze leeftijd niet op een vervolgtest in de praktijk."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+      - name: "NVK • Urineweginfecties bij kinderen"
+        url: "https://richtlijnendatabase.nl/gerelateerde_documenten/f/19964/Samenvattingskaart%20UWI%20bij%20kinderen.pdf"
+
+  leukocytes.cad:
+    title: "Leukocyten bij een verblijfskatheter"
+    description: "Beoordeel klachten en alarmsignalen. Leukocyturie alleen toont geen infectie aan."
+    documentation: "Leukocyturie bij verblijfskatheter. Beoordeel mogelijk infectiefocus en noodzaak van een kweek."
+    explainer: "Laat bij koorts, koude rillingen, flankpijn of een delier direct de arts beoordelen. Sluit andere oorzaken uit. Baseer het beleid niet op de strip alleen."
+    sources:
+      - name: "Verenso • Urineweginfecties bij kwetsbare ouderen"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   leukocytes.noCulture:
-    title: "Leukocyturie: Kwetsbare oudere zonder klachten"
-    description: "Geen antibiotica voor urineweginfectie. Overweeg andere oorzaak voor de klachten. Blijf patiënt actief monitoren. Heroverweeg als nieuwe klachten ontstaan of als bestaande klachten niet verdwijnen."
-    documentation: "Actief vervolgen van de klachten. Opnieuw contact bij verergering van de klachten of bij aanhoudende klachten na 1 week (arbitrair)."
-    explainer: "De diagnose UWI bij kwetsbare ouderen is klinisch, aanvullend onderzoek is vaak ten onrechte positief. Gebruik bij ouderen de nitriet test alleen op een urineweginfectie uit te sluiten. Kweek urine altijd bij patiënten met tekenen van weefselinvasie, bij mannen en bij falen van ingezette therapie en bij recidiverende infecties."
+    title: "Kwetsbare oudere zonder lokale klachten"
+    description: "Zoek een andere oorzaak en volg het beloop actief."
+    documentation: "Leukocyturie zonder lokale klachten of tekenen van weefselinvasie. Herbeoordeling bij verandering of aanhoudende klachten."
+    explainer: "Een positieve leukocytentest bevestigt geen urineweginfectie. Bij ouderen zonder verblijfskatheter helpen alleen een negatieve nitriettest én negatieve leukocytentest samen om een infectie uit te sluiten."
     sources:
-      - name: "Verenso Richtlijn Urineweginfecties: diagnostiek en aanvullend onderzoek"
-        url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
-      - name: "Verenso Richtlijn Urineweginfecties: Stroomschema"
-        url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
+      - name: "Verenso • Urineweginfecties bij kwetsbare ouderen"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf"
 
   leukocytes.urineCulture:
-    title: "Leukocyturie: Urinekweek geïndiceerd"
-    description: "Verdere diagnostiek noodzakelijk."
-    documentation: "Vooralsnog geen urineweginfectie aan kunnen tonen, omdat er wel witte bloedcellen werden gevonden wordt aanvullend nog een urine kweek gedaan. Mocht hierbij een bacterie gevonden worden dan kan behandeling nodig zijn."
-    explainer: "Omdat een deel van urineweginfecties gemist wordt met alleen de nitriet test (iets meer dan 20%) wordt bij een positieve leukocytentest aanvullende diagnostiek geadviseerd."
+    title: "Urinekweek bij leukocyturie"
+    description: "Beoordeel de indicatie voor een urinekweek."
+    documentation: "Nitriet negatief en leukocyten positief. Overweeg een urinekweek."
+    explainer: "De strip geeft geen uitsluitsel. Stem het vervolg af op klachten en risicogroep. Laat bij tekenen van weefselinvasie direct de arts beoordelen. Wacht dan niet op de uitslag. Kweek bij een urineweginfectie onder 12 jaar altijd vóór antibiotica."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   leukocytes.dipslide:
-    title: "Leukocyturie: Dipslide geïndiceerd"
-    description: "Verdere diagnostiek noodzakelijk."
-    documentation: "Vooralsnog geen urineweginfectie aan kunnen tonen, omdat er wel witte bloedcellen werden gevonden wordt aanvullend nog een dipslide gedaan. Mocht hierbij een bacterie gevonden worden dan kan behandeling nodig zijn."
-    explainer: "Omdat een deel van urineweginfecties gemist wordt met alleen de nitriet test (circa 20% is fals negatief) wordt bij een positieve leukocytentest aanvullende diagnostiek geadviseerd."
+    title: "Dipslide bij leukocyturie"
+    description: "Beoordeel de indicatie voor een dipslide."
+    documentation: "Nitriet negatief en leukocyten positief. Overweeg een dipslide."
+    explainer: "De strip geeft geen uitsluitsel. Stem het vervolg af op klachten en risicogroep. Laat bij tekenen van weefselinvasie direct de arts beoordelen. Wacht dan niet op de uitslag. Kweek bij een urineweginfectie onder 12 jaar altijd vóór antibiotica."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   leukocytes.urineSediment:
-    title: "Leukocyturie: Urine sediment geïndiceerd"
-    description: "Verdere diagnostiek noodzakelijk."
-    documentation: "Vooralsnog geen urineweginfectie aan kunnen tonen, omdat er wel witte bloedcellen werden gevonden wordt aanvullend nog een urine sediment gedaan. Mocht hierbij een bacterie gevonden worden dan kan behandeling nodig zijn."
-    explainer: "Omdat een deel van urineweginfecties gemist wordt met alleen de nitriet test (iets meer dan 20%) wordt bij een positieve leukocytentest aanvullende diagnostiek geadviseerd."
+    title: "Urinesediment bij leukocyturie"
+    description: "Beoordeel de indicatie voor onderzoek van het urinesediment."
+    documentation: "Nitriet negatief en leukocyten positief. Overweeg onderzoek van het urinesediment."
+    explainer: "De strip geeft geen uitsluitsel. Stem het vervolg af op klachten en risicogroep. Laat bij tekenen van weefselinvasie direct de arts beoordelen. Wacht dan niet op de uitslag. Kweek bij een urineweginfectie onder 12 jaar altijd vóór antibiotica."
     sources:
-      - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
 logic:
+  - when: ["population == infant"]
+    show: referral.infant
   # Direct results for specific populations
   - when: ["population == cad"]
     show: leukocytes.cad

@@ -1,6 +1,6 @@
 {
   "schema": "role-responsibility-matrix-v1",
-  "reviewedOn": "2026-06-04",
+  "reviewedOn": "2026-12-28",
   "scope": "Urinest.rip urineonderzoek en urineweginfectie beslisondersteuning",
   "runtimeRoles": {
     "behandelaar": {
@@ -55,7 +55,7 @@
       "canSeeTreatment": false,
       "canDocumentTreatment": false,
       "responsibilities": [
-        "urgentiecategorie bepalen",
+        "urgentiecategorie bepalen met het actuele triageprotocol",
         "alarmsymptomen uitvragen",
         "artscontact of vervolgroute organiseren"
       ],

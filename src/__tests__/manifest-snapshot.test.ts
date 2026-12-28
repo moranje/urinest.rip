@@ -79,7 +79,7 @@ describe("compiled manifest snapshot", () => {
       expect.objectContaining({
         name: "Bacteriurie",
         metadata: expect.objectContaining({
-          landingDescription: "Diagnose & behandeling",
+          landingDescription: "Klachten en alarmsignalen",
           landingOrder: 110,
           landingSection: "secondary",
         }),

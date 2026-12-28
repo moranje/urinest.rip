@@ -1,5 +1,5 @@
 id: bacteriurie
-version: '1'
+version: '2'
 name: Bacteriurie
 title: Urineweginfectie
 description: Diagnose en behandeling van urineweginfecties.
@@ -10,7 +10,7 @@ recommendedStart: false
 metadata:
   landingOrder: 110
   landingSection: secondary
-  landingDescription: Diagnose & behandeling
+  landingDescription: Klachten en alarmsignalen
 
 questions:
   tissueInvasion:
@@ -20,34 +20,50 @@ questions:
     description: "[Zie NHG-Standaard Urineweginfecties](https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-begrippen)"
     options:
       - id: o_bac_ti_local
-        text: Geen
+        text: Geen tekenen van weefselinvasie, wel urinewegklachten
         value: local
       - id: o_bac_ti_invasion
         text: Ja, tekenen van weefselinvasie
         description: "Koorts en/of algehele malaise en/of (koude) rillingen en/of flank- of perineumpijn (pyelonefritis/prostatitis) en/of een delier"
         value: tissueInvasion
+      - id: o_bac_no_symptoms
+        text: Geen urinewegklachten en geen tekenen van weefselinvasie
+        value: asymptomatic
+      - id: o_bac_infant
+        text: Baby jonger dan 3 maanden met verdenking op een urineweginfectie
+        value: infant
+      - id: o_bac_child_red_flags
+        text: Kind dat ernstig ziek is, braakt of binnen 48 uur op antibiotica niet verbetert
+        description: "Kies dit ook bij een slappe urinestraal of een palpabele massa in de buik tijdens de infectie."
+        value: childUrgent
 
   riskAssessment:
     id: q_bac_risk
+    conditions:
+      - if: "_role != triagist"
+      - if: "tissueInvasion in ['local', 'tissueInvasion']"
     text: Behoort patiënt tot een risicogroep?
     type: select
     description: "[Zie definities en begrippen.](https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1)"
     options:
       - id: o_bac_risk_healthy
-        text: Nee
+        text: Nee, gezonde niet-zwangere vrouw vanaf 12 jaar
         value: healthy
       - id: o_bac_risk_dm
-        text: Diabetes mellitus of een verminderde weerstand
+        text: Vrouw met diabetes mellitus of verminderde weerstand
         value: vulnerable_diabetes_immunocompromised
       - id: o_bac_risk_renal
-        text: Afwijkingen aan nieren of urinewegen
+        text: Vrouw met afwijkingen aan nieren of urinewegen
         description: "Ernstige nierfunctiestoornissen (eGFR < 30 ml/min/1,73 m²), cystenieren, nierstenen, neurogene blaas, bemoeilijkte mictie of bekend blaasresidu"
         value: vulnerable_renal_urologic
       - id: o_bac_risk_neuro
-        text: Patiënten met neurologische blaasfunctiestoornissen
+        text: Vrouw met een neurologische blaasfunctiestoornis
         value: vulnerable_neurologic_bladder
+      - id: o_bac_risk_complex
+        text: Combinatie van aandoeningen of kwetsbare oudere met verblijfskatheter
+        value: complex
       - id: o_bac_risk_elderly
-        text: Kwetsbare ouderen
+        text: Kwetsbare oudere zonder verblijfskatheter
         value: elderly
       - id: o_bac_risk_pregnant
         text: Zwangeren
@@ -56,22 +72,24 @@ questions:
         text: Mannen
         value: men
       - id: o_bac_risk_children
-        text: Kinderen
+        text: Kinderen vanaf 3 maanden tot 12 jaar
+        description: "Gebruik bij niet-zindelijke kinderen bij voorkeur clean-catchurine. Lukt dat niet en sluit een plaszakje de infectie niet uit, verwijs dan direct naar de kinderarts."
         value: children
 
   elderly:
     id: q_bac_elderly
     text: Is er sprake van urineweggerelateerde klachten?
     type: select
-    description: "Één zeer hinderlijk danwel twee of meer urineweggerelateerde symptomen: dysurie (pijn bij het plassen), (loze) mictiedrang, frequente mictie, urine-incontinentie, (zichtbare) urethrale pusafscheiding"
+    description: "Let op recent ontstane klachten zoals dysurie (pijn bij het plassen), (loze) mictiedrang, frequente mictie, urine-incontinentie, (zichtbare) urethrale pusafscheiding"
     conditions:
       - if: "riskAssessment == elderly"
+      - if: "tissueInvasion == local"
     options:
       - id: o_bac_eld_two
-        text: Twee of meer van urineweggerelateerde symptomen
+        text: Twee of meer nieuwe urinewegklachten
         value: symptomatic_multiple
       - id: o_bac_eld_one
-        text: Één zeer hinderlijk urineweggerelateerd symptoom waarvoor geen andere verklaring kan worden gevonden
+        text: Eén zeer hinderlijk urineweggerelateerd symptoom waarvoor geen andere verklaring kan worden gevonden
         value: symptomatic_single_severe
       - id: o_bac_eld_none
         text: Andere symptomen
@@ -110,11 +128,10 @@ questions:
 
   urinaryCatheter:
     id: q_bac_catheter
-    text: Heeft patiënt een urine katheter?
+    text: Heeft patiënt een verblijfskatheter?
     type: select
     conditions:
-      - if: "riskAssessment != elderly"
-      - if: "riskAssessment != pregnant"
+      - if: "riskAssessment in ['healthy', 'vulnerable_diabetes_immunocompromised', 'vulnerable_renal_urologic', 'vulnerable_neurologic_bladder', 'men', 'children']"
     options:
       - id: o_bac_cath_yes
         text: Ja
@@ -137,6 +154,7 @@ questions:
     options:
       - id: o_tx_lh_0
         text: Afwachtend beleid (eventueel met pijnstilling)
+        description: "Bespreek ook een uitgesteld recept. Geef bij eerdere weefselinvasie bij voorkeur een antibioticum."
         value: "0"
       - id: o_tx_lh_1
         text: Nitrofurantoïne (1e keuze)
@@ -240,17 +258,21 @@ questions:
       - if: "riskAssessment == elderly"
       - if: "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']"
       - if: "sex == female"
+    description: "Bepaal welke richtlijn geldt in deze zorgsetting. Gebruik bij langdurige ouderenzorg het Verenso-advies. Controleer het lokale antibioticabeleid."
     options:
+      - id: o_verenso_q_bac_tx_local_elderly_vuln
+        text: Verenso – beleid voor kwetsbare ouderen
+        value: verenso
       - id: o_tx_lev_0
-        text: Nitrofurantoïne (1e keuze)
-        description: "1e keuze — controleer eerst op allergieën. NHG: 7 dagen, Verenso (kwetsbare ouderen): 5 dagen"
+        text: NHG – Nitrofurantoïne (1e keuze)
+        description: "1e keuze — controleer eerst op allergieën"
         value: "0"
       - id: o_tx_lev_1
-        text: Fosfomycine (2e keuze)
+        text: NHG – Fosfomycine (2e keuze)
         description: "2e keuze — controleer eerst op allergieën"
         value: "1"
       - id: o_tx_lev_2
-        text: Trimethoprim (3e keuze)
+        text: NHG – Trimethoprim (3e keuze)
         description: "3e keuze — controleer eerst op allergieën. Niet in Verenso-richtlijn kwetsbare ouderen"
         value: "2"
 
@@ -264,13 +286,17 @@ questions:
       - if: "riskAssessment == elderly"
       - if: "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']"
       - if: "sex == male"
+    description: "Bepaal welke richtlijn geldt in deze zorgsetting. Gebruik bij langdurige ouderenzorg het Verenso-advies. Controleer het lokale antibioticabeleid."
     options:
+      - id: o_verenso_q_bac_tx_local_elderly_men
+        text: Verenso – beleid voor kwetsbare ouderen
+        value: verenso
       - id: o_tx_lem_0
-        text: Nitrofurantoïne (1e keuze)
-        description: "1e keuze — controleer eerst op allergieën. NHG: 7 dagen, Verenso (kwetsbare ouderen): 5 dagen"
+        text: NHG – Nitrofurantoïne (1e keuze)
+        description: "1e keuze — controleer eerst op allergieën"
         value: "0"
       - id: o_tx_lem_1
-        text: Trimethoprim (2e keuze)
+        text: NHG – Trimethoprim (2e keuze)
         description: "2e keuze — controleer eerst op allergieën"
         value: "1"
 
@@ -353,6 +379,7 @@ questions:
       - if: "_role != triagist"
       - if: "tissueInvasion == tissueInvasion"
       - if: "riskAssessment == children"
+      - if: "urinaryCatheter == no"
     options:
       - id: o_tx_tic_0
         text: Amoxicilline/clavulaanzuur (1e keuze)
@@ -418,17 +445,21 @@ questions:
       - if: "tissueInvasion == tissueInvasion"
       - if: "riskAssessment == elderly"
       - if: "sexTissueInvasion == female"
+    description: "Bepaal welke richtlijn geldt in deze zorgsetting. Gebruik bij langdurige ouderenzorg het Verenso-advies. Controleer het lokale antibioticabeleid."
     options:
+      - id: o_verenso_q_bac_tx_ti_elderly_woman
+        text: Verenso – beleid voor kwetsbare ouderen
+        value: verenso
       - id: o_tx_tiew_0
-        text: Ciprofloxacine (1e keuze)
-        description: "1e keuze — controleer eerst op allergieën. NHG: 7 dagen, Verenso: 10 dagen (vrouwen)"
+        text: NHG – Ciprofloxacine (1e keuze)
+        description: "1e keuze — controleer eerst op allergieën"
         value: "0"
       - id: o_tx_tiew_1
-        text: Amoxicilline/clavulaanzuur (2e keuze)
+        text: NHG – Amoxicilline/clavulaanzuur (2e keuze)
         description: "2e keuze — controleer eerst op allergieën"
         value: "1"
       - id: o_tx_tiew_2
-        text: Cotrimoxazol (3e keuze)
+        text: NHG – Cotrimoxazol (3e keuze)
         description: "3e keuze — controleer eerst op allergieën"
         value: "2"
 
@@ -441,17 +472,21 @@ questions:
       - if: "tissueInvasion == tissueInvasion"
       - if: "riskAssessment == elderly"
       - if: "sexTissueInvasion == male"
+    description: "Bepaal welke richtlijn geldt in deze zorgsetting. Gebruik bij langdurige ouderenzorg het Verenso-advies. Controleer het lokale antibioticabeleid."
     options:
+      - id: o_verenso_q_bac_tx_ti_elderly_men
+        text: Verenso – beleid voor kwetsbare ouderen
+        value: verenso
       - id: o_tx_tiem_0
-        text: Ciprofloxacine (1e keuze)
+        text: NHG – Ciprofloxacine (1e keuze)
         description: "1e keuze — controleer eerst op allergieën"
         value: "0"
       - id: o_tx_tiem_1
-        text: Amoxicilline/clavulaanzuur (2e keuze)
+        text: NHG – Amoxicilline/clavulaanzuur (2e keuze)
         description: "2e keuze — controleer eerst op allergieën"
         value: "1"
       - id: o_tx_tiem_2
-        text: Cotrimoxazol (3e keuze)
+        text: NHG – Cotrimoxazol (3e keuze)
         description: "3e keuze — controleer eerst op allergieën"
         value: "2"
 
@@ -481,62 +516,139 @@ questions:
 steps:
   - id: s_bac_1
     title: Weefselinvasie
+    description: "Beoordeel koorts, koude rillingen, ziek zijn, flank- of perineumpijn en delier. Overleg bij alarmsignalen direct met de arts. Kies bij baby’s of bij een kind met alarmsignalen de aparte optie. Verwijs bij vermoeden van sepsis direct."
     questions: [tissueInvasion]
   - id: s_bac_2
     title: Risicogroep
+    description: "Kies bij kwetsbare ouderen zonder verblijfskatheter de ouderenroute. Kies bij andere overlappende risico’s de combinatieoptie. Verwijs bij pyelonefritis en (vermoeden van) nierstenen. Overleg bij twijfel met de arts."
     questions: [riskAssessment]
   - id: s_bac_3
     title: Ouderen
+    description: "Beoordeel andere oorzaken. Een delier zonder lokale verschijnselen bewijst geen urineweginfectie."
     questions: [elderly]
   - id: s_bac_4
     title: Geslacht
     questions: [sex, sexTissueInvasion]
   - id: s_bac_5
     title: Katheter
+    description: "Bij een verblijfskatheter past een urineweginfectie alleen bij tekenen van weefselinvasie nadat andere oorzaken zijn uitgesloten. Een positieve strip volstaat niet."
     questions: [urinaryCatheter]
   - id: s_bac_6
     title: Behandeling
+    description: "Controleer diagnose, allergieën, interacties, nierfunctie en formularium. Controleer bij kinderen leeftijd en gewicht. Neem bij weefselinvasie vóór antibiotica een urinekweek af. Bij borstvoeding en weefselinvasie is amoxicilline/clavulaanzuur eerste keus."
     questions: [treatmentLocalHealthy, treatmentLocalVulnerable, treatmentLocalPregnant, treatmentLocalMen, treatmentLocalChildren, treatmentLocalElderlyVulnerable, treatmentLocalElderlyMen, treatmentTiHealthy, treatmentTiVulnerable, treatmentTiMen, treatmentTiChildren, treatmentTiCadWoman, treatmentTiCadMen, treatmentTiElderlyWoman, treatmentTiElderlyMen, treatmentTiVulnerableCatheter]
 
 results:
-  # === Triage results (triagist referral) ===
+  # The legacy route keys are stable. Urgency requires independent triage.
+
+  referral.infant:
+    title: "Baby jonger dan 3 maanden"
+    description: "Overleg direct met de arts voor verwijzing naar de kinderarts bij verdenking op een urineweginfectie."
+    documentation: "Verdenking urineweginfectie bij een baby jonger dan 3 maanden. Direct overleg over verwijzing naar de kinderarts."
+    explainer: "Wacht bij deze leeftijd niet op een vervolgtest in de praktijk."
+    sources:
+      - name: "NVK • Urineweginfecties bij kinderen"
+        url: "https://richtlijnendatabase.nl/gerelateerde_documenten/f/19964/Samenvattingskaart%20UWI%20bij%20kinderen.pdf"
+
+  referral.child:
+    title: "Kind met alarmsignalen"
+    description: "Overleg direct met de arts voor verwijzing naar de kinderarts."
+    documentation: "Vermoeden van urineweginfectie bij een kind met alarmsignalen. Directe beoordeling door de kinderarts aangewezen."
+    explainer: "Wacht niet op aanvullend urineonderzoek. Bij een slappe straal of palpabele buikmassa is direct nadere diagnostiek nodig."
+    sources:
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
+
+  other.asymptomatic:
+    title: "Bacteriurie zonder urinewegklachten"
+    description: "Een positieve test alleen is geen diagnose cystitis. Let op de uitzondering bij zwangerschap."
+    documentation: "Bacteriurie zonder urinewegklachten of tekenen van weefselinvasie. Beoordeel de klinische context."
+    explainer: "Laat bij zwangerschap de arts de behandelindicatie beoordelen. Overleg bij een geplande urologische ingreep met de uroloog. Behandel asymptomatische bacteriurie verder niet."
+    sources:
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
+      - name: "Verenso • Urineweginfecties bij kwetsbare ouderen"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf"
+
+  referral.complex:
+    title: "Gecombineerde risicofactoren"
+    description: "Laat de arts het beleid bepalen. Overleg direct bij tekenen van weefselinvasie."
+    documentation: "Meerdere risicofactoren. Individuele beoordeling van diagnostiek en beleid nodig."
+    explainer: "Een standaardschema voor één patiëntgroep houdt onvoldoende rekening met de combinatie van risico’s."
+    sources:
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
+      - name: "Verenso • Urineweginfecties bij kwetsbare ouderen"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf"
 
   triage.u2:
-    title: "Verwijs naar spreekuur"
-    description: "Verdenking weefselinvasieve urineweginfectie. Plan spoedafspraak voor beoordeling door arts of verpleegkundige."
-    urgency: "U2"
-    documentation: "Triagist: verdenking UWI met weefselinvasie, spoedafspraak ingepland voor beoordeling door arts of verpleegkundige."
+    title: "Spoedbeoordeling nodig"
+    description: "Overleg direct met de arts bij mogelijke weefselinvasie."
+    documentation: "Mogelijke urineweginfectie met tekenen van weefselinvasie. Spoedbeoordeling nodig."
+    explainer: "Beoordeel eerst de vitale functies en bepaal de urgentie met het actuele triageprotocol. Gebruik bij mogelijke zwangerschap ook de bijpassende ingangsklacht."
     sources:
-      - name: "NHG-TriageWijzer: Urinewegklachten"
-        url: "https://richtlijnen.nhg.org/nhg-triagewijzer/urinewegklachten"
+      - name: "NTS • Urgentie en triage"
+        url: "https://www.de-nts.nl/home/wat-is-nts/"
+      - name: "NHG-TriageWijzer • Urinewegproblemen"
+        url: "https://triagewijzer.nhg.org/ingangsklachten/urinewegproblemen"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   triage.u3:
-    title: "Verwijs naar spreekuur"
-    description: "Verdenking urineweginfectie bij kwetsbare patiënt. Plan afspraak dezelfde dag voor beoordeling door arts of verpleegkundige."
-    urgency: "U3"
-    documentation: "Triagist: verdenking UWI bij kwetsbare/complexe patiënt, afspraak dezelfde dag ingepland voor beoordeling door arts of verpleegkundige."
+    title: "Bepaal de urgentie"
+    description: "Beoordeel klachten, alarmsignalen en risicofactoren met het actuele triageprotocol."
+    documentation: "Mogelijke urineweginfectie. Urgentie en vervolgactie te bepalen bij triage."
+    explainer: "Overleg bij twijfel of een verhoogd risico met de arts. Gebruik bij mogelijke zwangerschap ook de bijpassende ingangsklacht. Een positieve urinetest bepaalt de urgentie niet."
     sources:
-      - name: "NHG-TriageWijzer: Urinewegklachten"
-        url: "https://richtlijnen.nhg.org/nhg-triagewijzer/urinewegklachten"
+      - name: "NTS • Urgentie en triage"
+        url: "https://www.de-nts.nl/home/wat-is-nts/"
+      - name: "NHG-TriageWijzer • Urinewegproblemen"
+        url: "https://triagewijzer.nhg.org/ingangsklachten/urinewegproblemen"
+      - name: "NHG-Standaard Urineweginfecties"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
 
   # === Direct results (no treatment selection needed) ===
 
   uti.tissueInvasion.pregnant:
     title: "Pyelonefritis bij zwangere"
-    description: "Verwijs naar gynaecoloog."
-    documentation: "Verwezen naar gynaecoloog"
+    description: "Verwijs direct naar de gynaecoloog."
+    documentation: "Verwijzing naar de gynaecoloog aangewezen bij verdenking op pyelonefritis in de zwangerschap."
     explainer: "Een pyelonefritis in de zwangerschap gaat gepaard met een verhoogd risico op ernstige morbiditeit of mortaliteit. Het advies om zwangeren met een pyelonefritis voor behandeling te verwijzen naar de 2e lijn sluit aan bij de aanbeveling uit de richtlijn Urineweginfecties in de Zwangerschap van de NVOG."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking en zwanger"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-ben-zwanger-en-heb-blaasontsteking"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-ben-zwanger-en-heb-blaasontsteking"
+
+  uti.verenso.local:
+    title: "Cystitis bij een kwetsbare oudere zonder verblijfskatheter"
+    description: "Verenso • Controleer de klinische indicatie en het lokale antibioticabeleid."
+    treatment: "Bij cystitis adviseert Verenso nitrofurantoïne gedurende 5 dagen. Controleer de dosering in het actuele formularium."
+    contraindications:
+      - text: "Ernstige nierfunctiestoornis"
+      - text: "G6PD-deficiëntie"
+    warnings: "Geen antibiotica bij zowel negatieve nitriettest als negatieve leukocytentest. Controleer nierfunctie, allergieën en interacties. Beoordeel bij een contra-indicatie voor nitrofurantoïne met Verenso of fosfomycine geschikt is."
+    documentation: "Beoordeel de behandelindicatie bij een kwetsbare oudere zonder verblijfskatheter volgens Verenso. Leg de gekozen behandeling en dosering afzonderlijk vast."
+    sources:
+      - name: "Verenso • Behandelbeleid zonder verblijfskatheter"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf#page=33"
+
+  uti.verenso.invasive:
+    title: "Mogelijke weefselinvasie bij een kwetsbare oudere zonder verblijfskatheter"
+    description: "Verenso • Beoordeel direct de ernst, andere infectiebronnen en de noodzaak van verwijzing."
+    additionalTests: "Neem een urinekweek af en beoordeel eerdere kweken en lokale resistentiegegevens."
+    treatment: "Laat de arts het middel kiezen op basis van de kliniek en resistentiegegevens. Verenso adviseert bij weefselinvasie 10 dagen behandeling voor vrouwen en 14 dagen voor mannen. Evalueer zodra de kweekuitslag bekend is."
+    warnings: "Een positieve urinetest of een delier alleen is onvoldoende voor de diagnose. Controleer of aan de klinische criteria van Verenso is voldaan."
+    documentation: "Verdenking op een urineweginfectie met weefselinvasie bij een kwetsbare oudere. Beoordeel ernst, andere infectiebronnen en kweekbeleid."
+    sources:
+      - name: "Verenso • Behandelbeleid zonder verblijfskatheter"
+        url: "https://www.verenso.nl/assets/Richtlijnen_kwaliteit/urineweginfecties.pdf#page=33"
 
   uti.local.elderly:
-    title: "Cystitis: Kwetsbare oudere zonder indicatie"
+    title: "Kwetsbare oudere zonder duidelijke behandelindicatie"
     description: "Geen antibiotica voor urineweginfectie. Overweeg andere oorzaak voor de klachten. Blijf patiënt actief monitoren. Heroverweeg als nieuwe klachten ontstaan of als bestaande klachten niet verdwijnen."
-    documentation: "Actief vervolgen van de klachten. Opnieuw contact bij verergering van de klachten of bij aanhoudende klachten na 1 week (arbitrair)."
-    explainer: "De diagnose UWI bij kwetsbare ouderen is klinisch, aanvullend onderzoek is vaak ten onrechte positief. Gebruik bij ouderen de nitriet test alleen op een urineweginfectie uit te sluiten. Kweek urine altijd bij patiënten met tekenen van weefselinvasie, bij mannen en bij falen van ingezette therapie en bij recidiverende infecties."
+    documentation: "Klachten actief volgen en herbeoordeling afspreken. Direct contact bij verslechtering of nieuwe klachten."
+    explainer: "Bij kwetsbare ouderen zonder verblijfskatheter maken een negatieve nitriettest én negatieve leukocytentest samen een urineweginfectie minder waarschijnlijk. Een positieve test alleen bevestigt geen infectie."
     sources:
       - name: "Verenso Richtlijn Urineweginfecties: diagnostiek en aanvullend onderzoek"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
@@ -544,10 +656,10 @@ results:
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
 
   uti.local.cadMen:
-    title: "Katheter: Geen behandeling nodig"
-    description: "Behandeling is niet nodig."
-    documentation: "Behandeling is niet nodig in afwezigheid van tekenen van weefselinvasie (koorts, algehele malaise, (koude) rillingen, flank- of perineumpijn, een delier)"
-    explainer: "Behandeling van asymptomatische bacteriurie wordt in alle patiëntgroepen, met uitzondering van zwangeren, afgeraden."
+    title: "Verblijfskatheter zonder weefselinvasie"
+    description: "Stel zonder tekenen van weefselinvasie geen kathetergerelateerde urineweginfectie vast. Beoordeel andere oorzaken van de klachten."
+    documentation: "Verblijfskatheter zonder tekenen van weefselinvasie. Andere oorzaken van klachten beoordelen."
+    explainer: "Bacteriurie komt bij een verblijfskatheter veel voor. Een positieve strip bewijst geen infectie. Beoordeel opnieuw bij koorts, rillingen, ziek zijn, flank- of perineumpijn of delier."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
@@ -557,48 +669,50 @@ results:
   uti.local.healthy.0:
     title: "Cystitis: Gezonde vrouw"
     treatment: "Afwachtend beleid (eventueel met pijnstilling)"
-    testAfterTreatment: "Indien na 1 week geen verbetering urineonderzoek herhalen en bij positieve test behandelen met antibiotica"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Afwachtend beleid (eventueel met pijnstilling) afgesproken. Indien na 1 week geen verbetering urineonderzoek herhalen en bij positieve test behandelen met antibiotica. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    testAfterTreatment: "Bij klachten langer dan een week opnieuw urineonderzoek doen en alsnog antibiotica starten"
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Afwachtend beleid, eventueel met pijnstilling. Bij klachten langer dan een week opnieuw urineonderzoek doen en alsnog antibiotica starten. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.1:
     title: "Cystitis: Gezonde vrouw"
     treatment: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
-    warnings: "Bij eGFR 30-50 ml/min: dosisaanpassing, raadpleeg Farmacotherapeutisch Kompas."
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw."
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    warnings: "Controleer bij verminderde nierfunctie de geschiktheid van nitrofurantoïne in het actuele formularium."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw."
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.2:
     title: "Cystitis: Gezonde vrouw"
-    treatment: "Fosfomycine, eenmalig, 3 g (bij < 50 kg: 2 g), bij voorkeur voor de nacht"
+    treatment: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht"
     contraindications:
-      - text: "Geef vrouwen die borstvoeding geven bij voorkeur geen fosfomycine"
-    warnings: "Innemen 2–3 uur na de maaltijd met volle blaas (legen vóór inname). Werking pas na 2–3 dagen merkbaar."
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Fosfomycine, eenmalig, 3 g (bij < 50 kg: 2 g), bij voorkeur voor de nacht. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+      - text: "Creatinineklaring < 10 ml/min (gebruik afgeraden)"
+    warnings: "Neem in op een lege maag. De klachten verdwijnen niet direct. Bij borstvoeding is een eenmalige dosis volgens het NHG waarschijnlijk veilig."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
+      - name: "CBG • Fosfomycine, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h121956_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.3:
     title: "Cystitis: Gezonde vrouw"
@@ -608,26 +722,27 @@ results:
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
       - text: "methotrexaatgebruik"
-    warnings: "Bij een eGFR 10-30 ml/min: eerste 3 dagen normale dosering. Daarna 50% van de normale dosering. Bij combinatie met ACE-remmers, ARB's, spironolacton of andere kaliumsparende diuretica kan hyperkaliëmie optreden; controleer de kaliumconcentratie na 2–4 dagen gebruik"
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    documentation: "Trimethoprim, 3 dagen, 1 dd 300 mg voor de nacht. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² gedurende de 3 dagen normaal doseren. Let op mogelijk therapiefalen en controleer interacties."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    documentation: "Trimethoprim, 3 dagen, 1 dd 300 mg voor de nacht. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   # === uti.local.vulnerable (3 options) ===
 
   uti.local.vulnerable.0:
-    title: "Cystitis: Kwetsbare patiënt"
+    title: "Cystitis bij een vrouw met risicofactoren"
     treatment: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
-    additionalTests: "Bij iedereen behalve gezonde vrouwen met DM2: urine op kweek."
-    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Urine op kweek (behalve bij gezonde vrouwen met DM2). Indien urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
+    additionalTests: "Kweek met resistentiebepaling. Bij een verder gezonde vrouw met diabetes die niet ziek oogt, kan de kweek worden uitgesteld tot een recidief."
+    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Indicatie voor urinekweek beoordelen. Bij kweek contact over de uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
@@ -636,31 +751,33 @@ results:
         url: "https://www.thuisarts.nl/blaasontsteking"
 
   uti.local.vulnerable.1:
-    title: "Cystitis: Kwetsbare patiënt"
-    treatment: "Fosfomycine, eenmalig, 3 g (bij < 50 kg: 2 g), bij voorkeur voor de nacht"
+    title: "Cystitis bij een vrouw met risicofactoren"
+    treatment: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht"
     contraindications:
-      - text: "Geef vrouwen die borstvoeding geven bij voorkeur geen fosfomycine"
-    warnings: "Innemen 2–3 uur na de maaltijd met volle blaas (legen vóór inname). Werking pas na 2–3 dagen merkbaar."
-    additionalTests: "Bij iedereen behalve gezonde vrouwen met DM2: urine op kweek."
-    documentation: "Fosfomycine, eenmalig, 3 g (bij < 50 kg: 2 g), bij voorkeur voor de nacht. Urine op kweek (behalve bij gezonde vrouwen met DM2). Indien urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
+      - text: "Creatinineklaring < 10 ml/min (gebruik afgeraden)"
+    warnings: "Neem in op een lege maag. De klachten verdwijnen niet direct. Bij borstvoeding is een eenmalige dosis volgens het NHG waarschijnlijk veilig."
+    additionalTests: "Kweek met resistentiebepaling. Bij een verder gezonde vrouw met diabetes die niet ziek oogt, kan de kweek worden uitgesteld tot een recidief."
+    documentation: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht. Indicatie voor urinekweek beoordelen. Bij kweek contact over de uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts."
     sources:
+      - name: "CBG • Fosfomycine, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h121956_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking"
         url: "https://www.thuisarts.nl/blaasontsteking"
 
   uti.local.vulnerable.2:
-    title: "Cystitis: Kwetsbare patiënt"
+    title: "Cystitis bij een vrouw met risicofactoren"
     treatment: "Trimethoprim, 7 dagen, 1 dd 300 mg voor de nacht"
     contraindications:
       - text: "ernstige leverfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
       - text: "methotrexaatgebruik"
-    warnings: "Bij een eGFR 10-30 ml/min: eerste 3 dagen normale dosering. Daarna 50% van de normale dosering. Bij combinatie met ACE-remmers, ARB's, spironolacton of andere kaliumsparende diuretica kan hyperkaliëmie optreden; controleer de kaliumconcentratie na 2–4 dagen gebruik"
-    additionalTests: "Bij iedereen behalve gezonde vrouwen met DM2: urine op kweek."
-    documentation: "Trimethoprim, 7 dagen, 1 dd 300 mg voor de nacht. Urine op kweek (behalve bij gezonde vrouwen met DM2). Indien urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de eerste 3 dagen normaal doseren, daarna halveren. Let op therapiefalen. Bij combinatie met ACE-remmers, ARB's, spironolacton of andere kaliumsparende diuretica kan hyperkaliëmie optreden; controleer de kaliumconcentratie na 2–4 dagen gebruik"
+    additionalTests: "Kweek met resistentiebepaling. Bij een verder gezonde vrouw met diabetes die niet ziek oogt, kan de kweek worden uitgesteld tot een recidief."
+    documentation: "Trimethoprim, 7 dagen, 1 dd 300 mg voor de nacht. Indicatie voor urinekweek beoordelen. Bij kweek contact over de uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
@@ -674,33 +791,35 @@ results:
     title: "Cystitis: Zwangere"
     treatment: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
       - text: "Zwangerschapsduur ≥ 36 weken"
     warnings: "Nitrofurantoïne is gecontra-indiceerd vanaf 36 weken zwangerschap; kies dan een alternatief of overleg met verloskunde/gynaecologie."
     additionalTests: "Urine op kweek."
-    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Urine op kweek (ook om groep-B-streptokokken (GBS) uit te sluiten), graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-ben-zwanger-en-heb-blaasontsteking"
+    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Urine op kweek (ook om groep-B-streptokokken (GBS) uit te sluiten), graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-ben-zwanger-en-heb-blaasontsteking"
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts. Vraag zwangeren contact op te nemen over de uitslag van de kweek vanwege de mogelijke consequenties van de uitslag voor de bevalling."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.pregnant.1:
     title: "Cystitis: Zwangere"
     treatment: "Amoxicilline/clavulaanzuur, 5 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
     additionalTests: "Urine op kweek."
-    documentation: "Amoxicilline/clavulaanzuur, 5 dagen, 3 dd 500/125 mg. Urine op kweek (ook om groep-B-streptokokken (GBS) uit te sluiten), graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-ben-zwanger-en-heb-blaasontsteking"
+    documentation: "Amoxicilline/clavulaanzuur, 5 dagen, 3 dd 500/125 mg. Urine op kweek (ook om groep-B-streptokokken (GBS) uit te sluiten), graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-ben-zwanger-en-heb-blaasontsteking"
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts. Vraag zwangeren contact op te nemen over de uitslag van de kweek vanwege de mogelijke consequenties van de uitslag voor de bevalling."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   # === uti.local.men (2 options) ===
 
@@ -708,17 +827,17 @@ results:
     title: "Cystitis: Man"
     treatment: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg (off-label)"
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
     warnings: "Bij therapiefalen na nitrofurantoïne: heroverweeg de diagnose (prostatitis?)."
     additionalTests: "Urine op kweek."
-    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven op https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+    documentation: "Nitrofurantoïne, 7 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven op https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
     explainer: "Mannen lopen een groter risico op complicaties. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts. Let op: bij therapiefalen na nitrofurantoïne bij mannen moet prostatitis worden overwogen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.local.men.1:
     title: "Cystitis: Man"
@@ -728,46 +847,48 @@ results:
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
       - text: "methotrexaatgebruik"
-    warnings: "Bij een eGFR 10-30 ml/min: eerste 3 dagen normale dosering. Daarna 50% van de normale dosering. Bij combinatie met ACE-remmers, ARB's, spironolacton of andere kaliumsparende diuretica kan hyperkaliëmie optreden; controleer de kaliumconcentratie na 2–4 dagen gebruik"
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de eerste 3 dagen normaal doseren, daarna halveren. Let op therapiefalen. Bij combinatie met ACE-remmers, ARB's, spironolacton of andere kaliumsparende diuretica kan hyperkaliëmie optreden; controleer de kaliumconcentratie na 2–4 dagen gebruik"
     additionalTests: "Urine op kweek."
-    documentation: "Trimethoprim, 7 dagen, 1 dd 300 mg voor de nacht. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+    documentation: "Trimethoprim, 7 dagen, 1 dd 300 mg voor de nacht. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
     explainer: "Mannen lopen een groter risico op complicaties. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   # === uti.local.children (2 options) ===
 
   uti.local.children.0:
-    title: "Cystitis: Kind"
-    treatment: "Nitrofurantoïne, 5 dagen, 5 tot 6 mg/kg lichaamsgewicht in 4 giften, maximaal 200 mg/dag"
+    title: "Cystitis bij een kind"
+    treatment: "Nitrofurantoïne, 5 dagen, 5 tot 6 mg/kg per dag in 4 giften, maximaal 200 mg/dag"
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
-    additionalTests: "Urine op kweek, indien < 12 jaar"
-    documentation: "Nitrofurantoïne, 5 dagen, 5 tot 6 mg/kg lichaamsgewicht in 4 giften, maximaal 200 mg/dag. Indien urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking. Indien binnen 48 uur geen verbetering overweeg verwijzing naar kinderarts."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    testAfterTreatment: "Verwijs direct bij ernstig ziek zijn, braken of geen verbetering binnen 48 uur. Verwijs binnen 6 weken bij een andere verwekker dan E. coli, afwijkende echo bij een jong kind met koorts, twee infecties waarvan ten minste één met koorts of drie zonder koorts."
+    documentation: "Nitrofurantoïne, 5 dagen, 5 tot 6 mg/kg per dag in 4 giften, maximaal 200 mg/dag. Urinekweek, contact over de uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking. Bij verslechtering direct contact. Bij uitblijven van verbetering binnen 48 uur direct verwijzen naar de kinderarts."
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts. Geef ouders van kinderen met een urineweginfectie die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking kind"
-        url: "https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking"
 
   uti.local.children.1:
-    title: "Cystitis: Kind"
-    treatment: "Amoxicilline/clavulaanzuur, 3 dagen, 50/12,5 mg/kg lichaamsgewicht in 3 giften, maximaal 1500/375 mg/dag in 3 doses"
+    title: "Cystitis bij een kind"
+    treatment: "Amoxicilline/clavulaanzuur, 3 dagen, 50/12,5 mg/kg per dag in 3 giften, maximaal 1500/375 mg per dag"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    additionalTests: "Urine op kweek, indien < 12 jaar"
-    documentation: "Amoxicilline/clavulaanzuur, 3 dagen, 50/12,5 mg/kg lichaamsgewicht in 3 giften, maximaal 1500/375 mg/dag in 3 doses. Indien urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking. Indien binnen 48 uur geen verbetering overweeg verwijzing naar kinderarts."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    testAfterTreatment: "Verwijs direct bij ernstig ziek zijn, braken of geen verbetering binnen 48 uur. Verwijs binnen 6 weken bij een andere verwekker dan E. coli, afwijkende echo bij een jong kind met koorts, twee infecties waarvan ten minste één met koorts of drie zonder koorts."
+    documentation: "Amoxicilline/clavulaanzuur, 3 dagen, 50/12,5 mg/kg per dag in 3 giften, maximaal 1500/375 mg per dag. Urinekweek, contact over de uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking. Bij verslechtering direct contact. Bij uitblijven van verbetering binnen 48 uur direct verwijzen naar de kinderarts."
     explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Laat de patiënt bij verergering van de klachten (koorts, algemeen ziek-zijn) direct contact opnemen met de (dienstdoende) huisarts. Geef ouders van kinderen met een urineweginfectie die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking kind"
-        url: "https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking"
 
   # === Tissue invasion results ===
 
@@ -779,30 +900,32 @@ results:
       - text: "gecombineerde lever- en nierfunctiestoornissen"
       - text: "neuropathie"
       - text: "peesaandoeningen gerelateerd aan het eerdere gebruik van fluorochinolonen"
-    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 30–60: 500 mg iedere 12 uur, bij eGFR < 30: 500 mg iedere 24 uur. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
-    additionalTests: "Urine op kweek."
-    documentation: "Ciprofloxacine, 7 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Als uit de kweek blijkt dat de verwekker gevoelig is voor een ander antibioticum (en de kuur nog niet voltooid is), maak dan de kuur af met een ander antibioticum (op volgorde amoxicilline, amoxicilline/clavulaanzuur of cotrimoxazol). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 10–30 ml/min/1,73 m² de normale keerdosis elke 24 uur. Overleg onder 10 met de apotheker. Wees terughoudend bij ouderen, nierfunctiestoornis, orgaantransplantatie of corticosteroïden. Staak bij ernstige spier-, pees- of zenuwklachten en beoordeel direct. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Ciprofloxacine, 7 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Herbeoordeel na de kweek middel en totale behandelduur. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.healthy.1:
     title: "Pyelonefritis: Gezonde vrouw"
     treatment: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
-    additionalTests: "Urine op kweek."
-    documentation: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.healthy.2:
     title: "Pyelonefritis: Gezonde vrouw"
@@ -812,15 +935,15 @@ results:
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek."
-    documentation: "Cotrimoxazol, 10 dagen, 2 dd 960 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de keerdosis halveren of het doseerinterval verdubbelen. Controleer bij RAS-remmers of kaliumsparende diuretica het kalium na 2–7 dagen."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Cotrimoxazol, 10 dagen, 2 dd 960 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.vulnerable.0:
     title: "Pyelonefritis: Kwetsbare patiënt"
@@ -830,13 +953,13 @@ results:
       - text: "gecombineerde lever- en nierfunctiestoornissen"
       - text: "neuropathie"
       - text: "peesaandoeningen gerelateerd aan het eerdere gebruik van fluorochinolonen"
-    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 30–60: 500 mg iedere 12 uur, bij eGFR < 30: 500 mg iedere 24 uur. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
-    additionalTests: "Urine op kweek."
-    documentation: "Ciprofloxacine, 7 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Als uit de kweek blijkt dat de verwekker gevoelig is voor een ander antibioticum (en de kuur nog niet voltooid is), maak dan de kuur af met een ander antibioticum (op volgorde amoxicilline, amoxicilline/clavulaanzuur of cotrimoxazol). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. Overweeg indien uit de kweek blijkt dat de verwekker gevoelig is voor amoxicilline, amoxicilline/clavulaanzuur of cotrimoxazol het eerder gestarte ciprofloxacine te stoppen. LET OP: bij mannen geniet dan cotrimoxazol de voorkeur, bij vrouwen liever amoxiciline. NB: de NHG adviseert 7 dagen ciprofloxacine (vrouwen), de Verenso-richtlijn adviseert 10 dagen voor alle middelen bij vrouwen."
+    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 10–30 ml/min/1,73 m² de normale keerdosis elke 24 uur. Overleg onder 10 met de apotheker. Wees terughoudend bij ouderen, nierfunctiestoornis, orgaantransplantatie of corticosteroïden. Staak bij ernstige spier-, pees- of zenuwklachten en beoordeel direct. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Ciprofloxacine, 7 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Herbeoordeel na de kweek middel en totale behandelduur. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandelbeleid"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking"
@@ -846,14 +969,16 @@ results:
     title: "Pyelonefritis: Kwetsbare patiënt"
     treatment: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
-    additionalTests: "Urine op kweek."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
     documentation: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking"
         url: "https://www.thuisarts.nl/blaasontsteking"
 
@@ -865,13 +990,13 @@ results:
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de keerdosis halveren of het doseerinterval verdubbelen. Controleer bij RAS-remmers of kaliumsparende diuretica het kalium na 2–7 dagen."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
     documentation: "Cotrimoxazol, 10 dagen, 2 dd 960 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking"
         url: "https://www.thuisarts.nl/blaasontsteking"
 
@@ -882,30 +1007,32 @@ results:
       - text: "gecombineerde lever- en nierfunctiestoornissen"
       - text: "neuropathie"
       - text: "peesaandoeningen gerelateerd aan het eerdere gebruik van fluorochinolonen"
-    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 30–60: 500 mg iedere 12 uur, bij eGFR < 30: 500 mg iedere 24 uur. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
-    additionalTests: "Urine op kweek."
-    documentation: "Ciprofloxacine, 14 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Als uit de kweek blijkt dat de verwekker gevoelig is voor een ander antibioticum (en de kuur nog niet voltooid is), maak dan de kuur af met een ander antibioticum (voorkeur cotrimoxazol). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. Als uit de kweek blijkt dat de verwekker gevoelig is voor cotrimoxazol, te starten met cotrimoxazol 2 dd 960 mg voor de resterende dagen van de originele kuur. Cotrimoxazol is gecontra-indiceerd bij gebruik van cumarine of methotrexaat en bij ernstige lever- en nierfunctiestoornissen, ernstige afwijkingen in het bloedbeeld of acute porfyrie."
+    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 10–30 ml/min/1,73 m² de normale keerdosis elke 24 uur. Overleg onder 10 met de apotheker. Wees terughoudend bij ouderen, nierfunctiestoornis, orgaantransplantatie of corticosteroïden. Staak bij ernstige spier-, pees- of zenuwklachten en beoordeel direct. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Ciprofloxacine, 14 dagen, 2 dd 500 mg. Urine op kweek, graag contact over uitslag. Herbeoordeel na de kweek middel en totale behandelduur. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.tissueInvasion.men.1:
     title: "Prostatitis/Pyelonefritis: Man"
     treatment: "Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
-    additionalTests: "Urine op kweek."
-    documentation: "Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.tissueInvasion.men.2:
     title: "Prostatitis/Pyelonefritis: Man"
@@ -915,47 +1042,52 @@ results:
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek."
-    documentation: "Cotrimoxazol, 14 dagen, 2 dd 960 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de keerdosis halveren of het doseerinterval verdubbelen. Controleer bij RAS-remmers of kaliumsparende diuretica het kalium na 2–7 dagen."
+    additionalTests: "Neem vóór antibiotica urine af voor kweek en resistentiebepaling."
+    documentation: "Cotrimoxazol, 14 dagen, 2 dd 960 mg. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.tissueInvasion.children.0:
-    title: "Pyelonefritis: Kind"
-    treatment: "Amoxicilline/clavulaanzuur, 10 dagen, < 40 kg: 50/12,5 mg/kg lichaamsgewicht in 3 giften; > 40 kg: 1500/375 mg/dag in 3 doses"
+    title: "Pyelonefritis bij een kind"
+    treatment: "Amoxicilline/clavulaanzuur, 10 dagen, 50/12,5 mg/kg per dag in 3 giften, maximaal 1500/375 mg per dag"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    additionalTests: "Urine op kweek. Bij kind van > 1 maand en < 2 jaar echo van de urinewegen."
-    documentation: "Amoxicilline/clavulaanzuur, 10 dagen, < 40 kg: 50/12,5 mg/kg lichaamsgewicht in 3 giften; > 40 kg: 1500/375 mg/dag in 3 doses. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking. Indien binnen 48 uur geen verbetering overweeg verwijzing naar kinderarts."
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. Leg uit aan ouders met een kind van > 1 maand en < 2 jaar dat het maken van een echo van de urinewegen nodig is om uit te sluiten dat er sprake is van een onderliggende oorzaak van de infectie. Geef ouders van kinderen die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Bij kinderen jonger dan 3 jaar voor deze kuur van 10 dagen bij voorkeur suspensie 50/12,5 mg/ml met weinig benzylalcohol. Zet dit op het recept."
+    additionalTests: "Kweek met resistentiebepaling vóór antibiotica. Vraag bij kinderen ouder dan 1 maand en jonger dan 2 jaar een echo van de urinewegen aan."
+    testAfterTreatment: "Verwijs direct bij ernstig ziek zijn, braken of geen verbetering binnen 48 uur. Verwijs binnen 6 weken bij een andere verwekker dan E. coli, afwijkende echo bij een jong kind met koorts, twee infecties waarvan ten minste één met koorts of drie zonder koorts."
+    documentation: "Amoxicilline/clavulaanzuur, 10 dagen, 50/12,5 mg/kg per dag in 3 giften, maximaal 1500/375 mg per dag. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking. Bij verslechtering direct contact. Bij uitblijven van verbetering binnen 48 uur direct verwijzen naar de kinderarts."
+    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Adviseer ouders direct contact op te nemen bij verslechtering of als het kind binnen 48 uur niet opknapt. Leg uit aan ouders met een kind van > 1 maand en < 2 jaar dat het maken van een echo van de urinewegen nodig is om uit te sluiten dat er sprake is van een onderliggende oorzaak van de infectie. Geef ouders van kinderen die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
     sources:
+      - name: "CBG • Gewichtsgrens amoxicilline/clavulaanzuur"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h24816_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking kind"
-        url: "https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking"
 
   uti.tissueInvasion.children.1:
-    title: "Pyelonefritis: Kind"
+    title: "Pyelonefritis bij een kind"
     treatment: "Cotrimoxazol, 10 dagen, 30/6 mg/kg/dag in 2 giften, max 1600/320 mg/dag (off-label)"
     contraindications:
       - text: "gebruik van cumarine of methotrexaat"
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek. Bij kind van > 1 maand en < 2 jaar echo van de urinewegen."
-    documentation: "Cotrimoxazol, 10 dagen, 30/6 mg/kg/dag in 2 giften, max 1600/320 mg/dag. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking. Indien binnen 48 uur geen verbetering overweeg verwijzing naar kinderarts."
-    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. Leg uit aan ouders met een kind van > 1 maand en < 2 jaar dat het maken van een echo van de urinewegen nodig is om uit te sluiten dat er sprake is van een onderliggende oorzaak van de infectie. Geef ouders van kinderen die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
+    warnings: "Controleer dosering en interacties in het Kinderformularium. Stem bij een verminderde nierfunctie de dosering af met de apotheker."
+    additionalTests: "Kweek met resistentiebepaling vóór antibiotica. Vraag bij kinderen ouder dan 1 maand en jonger dan 2 jaar een echo van de urinewegen aan."
+    testAfterTreatment: "Verwijs direct bij ernstig ziek zijn, braken of geen verbetering binnen 48 uur. Verwijs binnen 6 weken bij een andere verwekker dan E. coli, afwijkende echo bij een jong kind met koorts, twee infecties waarvan ten minste één met koorts of drie zonder koorts."
+    documentation: "Cotrimoxazol, 10 dagen, 30/6 mg/kg/dag in 2 giften, max 1600/320 mg/dag. Urine op kweek, graag contact over uitslag. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking. Bij verslechtering direct contact. Bij uitblijven van verbetering binnen 48 uur direct verwijzen naar de kinderarts."
+    explainer: "Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Adviseer ouders direct contact op te nemen bij verslechtering of als het kind binnen 48 uur niet opknapt. Leg uit aan ouders met een kind van > 1 maand en < 2 jaar dat het maken van een echo van de urinewegen nodig is om uit te sluiten dat er sprake is van een onderliggende oorzaak van de infectie. Geef ouders van kinderen die zindelijk zijn of > 5 jaar uitleg over de werking van de bekkenbodem en vertel dat ontspanning nodig is voor volledige lediging van blaas en darmen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Thuisarts: blaasontsteking kind"
-        url: "https://www.thuisarts.nl/blaasontsteking/mijn-kind-heeft-blaasontsteking"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-kinderen/mijn-kind-heeft-blaasontsteking"
 
   # cadWoman and cadMen share the same treatment options as healthy/men for tissue invasion
   uti.tissueInvasion.cadWoman.0:
@@ -966,34 +1098,36 @@ results:
       - text: "gecombineerde lever- en nierfunctiestoornissen"
       - text: "neuropathie"
       - text: "peesaandoeningen gerelateerd aan het eerdere gebruik van fluorochinolonen"
-    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 30–60: 500 mg iedere 12 uur, bij eGFR < 30: 500 mg iedere 24 uur. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Ciprofloxacine, 7 dagen, 2 dd 500 mg. Graag contact over uitslag kweek. Als uit de kweek blijkt dat de verwekker gevoelig is voor een ander antibioticum (en de kuur nog niet voltooid is), maak dan de kuur af met een ander antibioticum (op volgorde amoxicilline, amoxicilline/clavulaanzuur of cotrimoxazol). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 10–30 ml/min/1,73 m² de normale keerdosis elke 24 uur. Overleg onder 10 met de apotheker. Wees terughoudend bij ouderen, nierfunctiestoornis, orgaantransplantatie of corticosteroïden. Staak bij ernstige spier-, pees- of zenuwklachten en beoordeel direct. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Ciprofloxacine, 7 dagen, 2 dd 500 mg. Graag contact over uitslag kweek. Herbeoordeel na de kweek middel en totale behandelduur. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.cadWoman.1:
     title: "Pyelonefritis: Katheter (vrouw)"
     treatment: "Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Amoxicilline/clavulaanzuur, 10 dagen, 3 dd 500/125 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek. Overweeg bij goede respons 7 dagen in plaats van 10 of 14 dagen."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.cadWoman.2:
     title: "Pyelonefritis: Katheter (vrouw)"
@@ -1003,17 +1137,17 @@ results:
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Cotrimoxazol, 10 dagen, 2 dd 960 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de keerdosis halveren of het doseerinterval verdubbelen. Controleer bij RAS-remmers of kaliumsparende diuretica het kalium na 2–7 dagen."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Cotrimoxazol, 10 dagen, 2 dd 960 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek. Overweeg bij goede respons 7 dagen in plaats van 10 of 14 dagen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.tissueInvasion.cadMen.0:
     title: "Prostatitis/Pyelonefritis: Katheter (man)"
@@ -1022,34 +1156,36 @@ results:
       - text: "gecombineerde lever- en nierfunctiestoornissen"
       - text: "neuropathie"
       - text: "peesaandoeningen gerelateerd aan het eerdere gebruik van fluorochinolonen"
-    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 30–60: 500 mg iedere 12 uur, bij eGFR < 30: 500 mg iedere 24 uur. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Ciprofloxacine, 14 dagen, 2 dd 500 mg. Graag contact over uitslag kweek. Als uit de kweek blijkt dat de verwekker gevoelig is voor een ander antibioticum (en de kuur nog niet voltooid is), maak dan de kuur af met een ander antibioticum (voorkeur cotrimoxazol). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. Als uit de kweek blijkt dat de verwekker gevoelig is voor cotrimoxazol, te starten met cotrimoxazol 2 dd 960 mg voor de resterende dagen van de originele kuur. Cotrimoxazol is gecontra-indiceerd bij gebruik van cumarine of methotrexaat en bij ernstige lever- en nierfunctiestoornissen, ernstige afwijkingen in het bloedbeeld of acute porfyrie. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+    warnings: "Overweeg een alternatief bij patiënten met een verhoogd risico op een aorta-aneurysma of -dissectie. Bij eGFR 10–30 ml/min/1,73 m² de normale keerdosis elke 24 uur. Overleg onder 10 met de apotheker. Wees terughoudend bij ouderen, nierfunctiestoornis, orgaantransplantatie of corticosteroïden. Staak bij ernstige spier-, pees- of zenuwklachten en beoordeel direct. Neem niet gelijktijdig in met metaalverbindingen, zoals calcium, magnesium- en ijzerpreparaten."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Ciprofloxacine, 14 dagen, 2 dd 500 mg. Graag contact over uitslag kweek. Herbeoordeel na de kweek middel en totale behandelduur. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek. Overweeg bij goede respons 7 dagen in plaats van 10 of 14 dagen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.tissueInvasion.cadMen.1:
     title: "Prostatitis/Pyelonefritis: Katheter (man)"
     treatment: "Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg"
     contraindications:
-      - text: "eGFR < 30 ml/min"
-    warnings: "Bij een eGFR < 30 ml/min: pas de dosering aan naar amoxicilline/clavulaanzuur 875/125 mg 2 dd"
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+      - text: "eGFR < 30 ml/min/1,73 m²"
+    warnings: "Pas bij eGFR < 30 ml/min/1,73 m² het standaardschema niet automatisch toe. Stem dosering en formulering af met de apotheker. Bij een creatinineklaring onder 30 ml/min wordt de formulering van 875/125 mg afgeraden."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Amoxicilline/clavulaanzuur, 14 dagen, 3 dd 500/125 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek. Overweeg bij goede respons 7 dagen in plaats van 10 of 14 dagen."
     sources:
+      - name: "CBG • Amoxicilline/clavulaanzuur, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h116014_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
   uti.tissueInvasion.cadMen.2:
     title: "Prostatitis/Pyelonefritis: Katheter (man)"
@@ -1059,50 +1195,33 @@ results:
       - text: "ernstige lever- en nierfunctiestoornissen"
       - text: "ernstige afwijkingen in het bloedbeeld"
       - text: "acute porfyrie"
-    warnings: "Bij een eGFR 10-30 ml/min: geef 50% van de normale keerdosis OF verdubbel het doseerinterval"
-    additionalTests: "Urine op kweek (afnemen van nieuwe katheter)."
-    documentation: "Verblijfskatheter gewisseld. Urinekweek afgenomen van nieuwe katheter. Cotrimoxazol, 14 dagen, 2 dd 960 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
-    explainer: "Wissel de verblijfskatheter vóór start van de antibiotica. Neem het urinemonster voor de kweek af van de nieuwe katheter. Leg uit dat een urineweginfectie ernstig kan verlopen en een antibioticum noodzakelijk is. Adviseer ruime vochtinname. Instrueer de patiënt contact op te nemen indien < 48 uur geen verbetering optreedt, of eerder bij verergering van het ziektebeeld of zich ontwikkelende verwardheid. NB Verenso: 7 dagen bij snelle respons, 10–14 dagen bij vertraagde respons."
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² de keerdosis halveren of het doseerinterval verdubbelen. Controleer bij RAS-remmers of kaliumsparende diuretica het kalium na 2–7 dagen."
+    additionalTests: "Heroverweeg de katheter. Bij blijvende indicatie bij voorkeur wisselen vóór antibiotica en uiterlijk voor het einde van de kuur. Kweek bij voorkeur uit de nieuwe katheter."
+    documentation: "Katheterindicatie herbeoordelen en urinekweek afnemen, zo mogelijk uit een nieuwe katheter. Cotrimoxazol, 14 dagen, 2 dd 960 mg. Graag contact over uitslag kweek. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
+    explainer: "Adviseer direct contact bij verslechtering of verwardheid. Verwijs bij vermoeden van sepsis, pyelonefritis met mogelijke nierstenen of uitblijven van verbetering binnen 48 uur. Herbeoordeel middel en totale behandelduur op basis van de kweek. Overweeg bij goede respons 7 dagen in plaats van 10 of 14 dagen."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
-        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
+        url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties"
       - name: "Verenso Richtlijn Urineweginfecties: behandeling katheter"
         url: "https://www.verenso.nl/kwaliteit/richtlijnen-en-praktijkvoering/richtlijnendatabase/urineweginfecties-1"
       - name: "Thuisarts: blaasontsteking man"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-man"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-mannen/ik-heb-blaasontsteking-man"
 
 logic:
-  # === Triage rules (triagist referral — must be before treatment rules) ===
-
-  # Triagist + tissue invasion → U2 urgent referral
+  - when: ["_role == triagist", "tissueInvasion == local"]
+    show: triage.u3
   - when: ["_role == triagist", "tissueInvasion == tissueInvasion"]
     show: triage.u2
-
-  # Triagist + local + vulnerable → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment in ['vulnerable_diabetes_immunocompromised', 'vulnerable_renal_urologic', 'vulnerable_neurologic_bladder']"]
-    show: triage.u3
-
-  # Triagist + local + elderly → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == elderly"]
-    show: triage.u3
-
-  # Triagist + local + pregnant → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == pregnant"]
-    show: triage.u3
-
-  # Triagist + local + men → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == men"]
-    show: triage.u3
-
-  # Triagist + local + children → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == children"]
-    show: triage.u3
-
-  # Triagist + local + healthy + catheter → U3 same-day referral
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == healthy", "urinaryCatheter == yes"]
-    show: triage.u3
-  - when: ["_role == triagist", "tissueInvasion == local", "riskAssessment == healthy", "urinaryCatheter == no"]
-    show: triage.u3
+  - when: ["tissueInvasion == childUrgent"]
+    show: referral.child
+  - when: ["tissueInvasion == infant"]
+    show: referral.infant
+  - when: ["tissueInvasion == asymptomatic"]
+    show: other.asymptomatic
+  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == complex"]
+    show: referral.complex
+  - when: ["tissueInvasion == local", "riskAssessment == complex"]
+    show: referral.complex
 
   # === Direct results (no treatment selection) ===
 
@@ -1121,8 +1240,8 @@ logic:
     show: uti.local.cadMen
   - when: ["tissueInvasion == local", "riskAssessment == men", "urinaryCatheter == yes"]
     show: uti.local.cadMen
-  - when: ["tissueInvasion == local", "riskAssessment == children", "urinaryCatheter == yes"]
-    show: uti.local.cadMen
+  - when: ["tissueInvasion in ['local', 'tissueInvasion']", "riskAssessment == children", "urinaryCatheter == yes"]
+    show: referral.complex
 
   # === Local treatment selections ===
 
@@ -1158,6 +1277,8 @@ logic:
     show: uti.local.children.1
 
   # Local + elderly + symptomatic + female → uses vulnerable treatment
+  - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == female", "treatmentLocalElderlyVulnerable == verenso"]
+    show: uti.verenso.local
   - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == female", "treatmentLocalElderlyVulnerable == 0"]
     show: uti.local.vulnerable.0
   - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == female", "treatmentLocalElderlyVulnerable == 1"]
@@ -1166,6 +1287,8 @@ logic:
     show: uti.local.vulnerable.2
 
   # Local + elderly + symptomatic + male → uses men treatment
+  - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == male", "treatmentLocalElderlyMen == verenso"]
+    show: uti.verenso.local
   - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == male", "treatmentLocalElderlyMen == 0"]
     show: uti.local.men.0
   - when: ["tissueInvasion == local", "riskAssessment == elderly", "elderly in ['symptomatic_multiple', 'symptomatic_single_severe']", "sex == male", "treatmentLocalElderlyMen == 1"]
@@ -1194,9 +1317,9 @@ logic:
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == men", "urinaryCatheter == no", "treatmentTiMen == 2"]
     show: uti.tissueInvasion.men.2
 
-  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == children", "treatmentTiChildren == 0"]
+  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == children", "urinaryCatheter == no", "treatmentTiChildren == 0"]
     show: uti.tissueInvasion.children.0
-  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == children", "treatmentTiChildren == 1"]
+  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == children", "urinaryCatheter == no", "treatmentTiChildren == 1"]
     show: uti.tissueInvasion.children.1
 
   # TI + catheter (healthy = woman with catheter)
@@ -1215,6 +1338,8 @@ logic:
     show: uti.tissueInvasion.cadMen.2
 
   # TI + elderly → sex question → uses vulnerable/men treatment
+  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == female", "treatmentTiElderlyWoman == verenso"]
+    show: uti.verenso.invasive
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == female", "treatmentTiElderlyWoman == 0"]
     show: uti.tissueInvasion.vulnerable.0
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == female", "treatmentTiElderlyWoman == 1"]
@@ -1222,6 +1347,8 @@ logic:
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == female", "treatmentTiElderlyWoman == 2"]
     show: uti.tissueInvasion.vulnerable.2
 
+  - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == male", "treatmentTiElderlyMen == verenso"]
+    show: uti.verenso.invasive
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == male", "treatmentTiElderlyMen == 0"]
     show: uti.tissueInvasion.men.0
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment == elderly", "sexTissueInvasion == male", "treatmentTiElderlyMen == 1"]
@@ -1231,8 +1358,8 @@ logic:
 
   # TI + vulnerable + catheter
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment in ['vulnerable_diabetes_immunocompromised', 'vulnerable_renal_urologic', 'vulnerable_neurologic_bladder']", "urinaryCatheter == yes", "treatmentTiVulnerableCatheter == 0"]
-    show: uti.tissueInvasion.vulnerable.0
+    show: uti.tissueInvasion.cadWoman.0
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment in ['vulnerable_diabetes_immunocompromised', 'vulnerable_renal_urologic', 'vulnerable_neurologic_bladder']", "urinaryCatheter == yes", "treatmentTiVulnerableCatheter == 1"]
-    show: uti.tissueInvasion.vulnerable.1
+    show: uti.tissueInvasion.cadWoman.1
   - when: ["tissueInvasion == tissueInvasion", "riskAssessment in ['vulnerable_diabetes_immunocompromised', 'vulnerable_renal_urologic', 'vulnerable_neurologic_bladder']", "urinaryCatheter == yes", "treatmentTiVulnerableCatheter == 2"]
-    show: uti.tissueInvasion.vulnerable.2
+    show: uti.tissueInvasion.cadWoman.2

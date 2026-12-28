@@ -1,7 +1,7 @@
 id: gezonde-vrouwen
-version: '1'
+version: '2'
 title: Gezonde vrouwen
-description: Stel de diagnose urineweginfectie bij gezonde vrouwen zonder urineonderzoek, mits aan alle criteria wordt voldaan.
+description: Beoordeel of bij een gezonde vrouw vanaf 12 jaar een diagnose op basis van de anamnese mogelijk is.
 category: beleid
 audience: [behandelaar]
 domain: urineweginfecties
@@ -16,10 +16,14 @@ questions:
     id: q_gv_checklist
     text: Welke uitspraken zijn waar?
     type: multi_select
-    description: "[Risico op onterechte cystitis diagnose 20%](https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-evaluatie)"
+    description: "[Wanneer volstaat de anamnese?](https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-evaluatie)"
     options:
+      - id: o_gv_scope
+        text: Patiënte is 12 jaar of ouder, niet zwanger en behoort niet tot een risicogroep
+        description: "Denk aan diabetes, verminderde afweer, afwijkingen van nieren of urinewegen en een verblijfskatheter."
+        value: "8"
       - id: o_gv_1
-        text: Patiënte heeft eerder een test bewezen urineweginfecties gehad
+        text: Een eerdere urineweginfectie is met een test aangetoond
         value: "1"
       - id: o_gv_2
         text: Pijn bij het plassen is de op de voorgrond staande klacht
@@ -34,7 +38,7 @@ questions:
         text: Er is geen verhoogd risico op een soa
         value: "5"
       - id: o_gv_6
-        text: "Er is geen vaginale irritatie/er zijn geen fluorklachten"
+        text: "Er is geen vaginale irritatie of afwijkende afscheiding"
         value: "6"
       - id: o_gv_7
         text: Patiënte zelf denkt dat er sprake is van een cystitis
@@ -45,6 +49,7 @@ questions:
     text: Welke behandeling kan patiënt krijgen?
     type: select
     conditions:
+      - if: "healthyWoman includes 8"
       - if: "healthyWoman includes 1"
       - if: "healthyWoman includes 2"
       - if: "healthyWoman includes 3"
@@ -55,6 +60,7 @@ questions:
     options:
       - id: o_gv_tx_0
         text: Afwachtend beleid (eventueel met pijnstilling)
+        description: "Bespreek ook een uitgesteld recept. Geef bij eerdere weefselinvasie bij voorkeur een antibioticum."
         value: "0"
       - id: o_gv_tx_1
         text: Nitrofurantoïne (1e keuze)
@@ -71,10 +77,12 @@ questions:
 
 steps:
   - id: s_gv_1
-    title: Criteria check
+    title: Criteria
+    description: "Doe bij voorkeur urineonderzoek. Alleen op basis van klachten krijgt ongeveer 1 op de 5 vrouwen ten onrechte antibiotica. Vink uitsluitend bevestigde uitspraken aan."
     questions: [healthyWoman]
   - id: s_gv_2
     title: Behandeling
+    description: "Controleer vóór voorschrijven allergieën, interacties, nierfunctie en het actuele formularium."
     questions: [treatment]
 
 results:
@@ -90,64 +98,74 @@ results:
   uti.local.healthy.0:
     title: "Cystitis: Gezonde vrouw"
     treatment: "Afwachtend beleid (eventueel met pijnstilling)"
-    testAfterTreatment: "Indien na 1 week geen verbetering urineonderzoek herhalen en bij positieve test behandelen met antibiotica"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Afwachtend beleid (eventueel met pijnstilling) afgesproken. Indien na 1 week geen verbetering urineonderzoek herhalen en bij positieve test behandelen met antibiotica. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    testAfterTreatment: "Bij klachten langer dan een week opnieuw urineonderzoek doen en alsnog antibiotica starten"
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Afwachtend beleid, eventueel met pijnstilling. Bij klachten langer dan een week opnieuw urineonderzoek doen en alsnog antibiotica starten. Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.1:
     title: "Cystitis: Gezonde vrouw"
     treatment: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg"
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
     contraindications:
-      - text: "eGFR < 30 ml/min"
+      - text: "eGFR < 30 ml/min/1,73 m²"
       - text: "G6PD-deficiëntie"
-    warnings: "Bij eGFR 30-50 ml/min: dosisaanpassing, raadpleeg Farmacotherapeutisch Kompas."
-    documentation: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg voorgeschreven. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    warnings: "Controleer bij verminderde nierfunctie de geschiktheid van nitrofurantoïne in het actuele formularium."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Nitrofurantoïne, 5 dagen, 2 dd 100 mg mga of 4 dd 50 mg. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw."
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.2:
     title: "Cystitis: Gezonde vrouw"
-    treatment: "Fosfomycine, eenmalig 3 gram (bij < 50 kg: 2 gram), bij voorkeur voor de nacht"
+    treatment: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht"
     contraindications:
-      - text: "Geef vrouwen die borstvoeding geven bij voorkeur geen fosfomycine"
-    warnings: "Innemen 2–3 uur na de maaltijd met volle blaas (legen vóór inname). Werking pas na 2–3 dagen merkbaar."
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Fosfomycine, eenmalig 3 gram (bij < 50 kg: 2 gram) voorgeschreven, bij voorkeur voor de nacht. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+      - text: "Creatinineklaring < 10 ml/min (gebruik afgeraden)"
+    warnings: "Neem in op een lege maag. De klachten verdwijnen niet direct. Bij borstvoeding is een eenmalige dosis volgens het NHG waarschijnlijk veilig."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    documentation: "Fosfomycine, eenmalig, 3 g, 2–3 uur na de maaltijd en na het legen van de blaas, bij voorkeur voor de nacht. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
+      - name: "CBG • Fosfomycine, rubriek 4.2"
+        url: "https://www.geneesmiddeleninformatiebank.nl/smpc/h121956_smpc.pdf"
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
   uti.local.healthy.3:
     title: "Cystitis: Gezonde vrouw"
     treatment: "Trimethoprim, 3 dagen, 1 dd 300 mg voor de nacht"
-    testAfterTreatment: "Indien na behandeling of na 1 week nog klachten: urineonderzoek"
-    additionalTests: "Kweek als behandeling 2 keer gefaald heeft."
-    documentation: "Trimethoprim, 3 dagen, 1 dd 300 mg voor de nacht voorgeschreven. Indien na behandeling nog klachten: urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
-    explainer: "Leg uit dat een cystitis veel voorkomt, niet besmettelijk is, maar kan terugkomen. Het betreft een hinderlijke, in principe onschuldige aandoening, die spontaan binnen 1 week kan genezen (bij 55% van gezonde vrouwen). Met antibiotische behandeling zijn de klachten doorgaans eerder verdwenen. Klachten kunnen tot enkele dagen na afloop van de behandeling blijven bestaan. Antibioticagebruik kan echter leiden tot bijwerkingen en antibioticaresistentie."
+    contraindications:
+      - text: "ernstige leverfunctiestoornissen"
+      - text: "ernstige afwijkingen in het bloedbeeld"
+      - text: "acute porfyrie"
+      - text: "methotrexaatgebruik"
+    warnings: "Bij eGFR 10–30 ml/min/1,73 m² gedurende de 3 dagen normaal doseren. Let op mogelijk therapiefalen en controleer interacties."
+    additionalTests: "Kweek met resistentiebepaling bij tweemaal therapiefalen of bij gebruik van antibiotische profylaxe."
+    testAfterTreatment: "Herhaal urineonderzoek als de klachten 24–48 uur na de kuur niet duidelijk zijn afgenomen."
+    documentation: "Trimethoprim, 3 dagen, 1 dd 300 mg voor de nacht. Bij onvoldoende verbetering 24–48 uur na de kuur opnieuw urineonderzoek (kweek als behandeling 2 keer gefaald heeft). Contact bij klachten zoals beschreven in https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
+    explainer: "Een blaasontsteking kan binnen een week vanzelf overgaan. Antibiotica kunnen de klachten sneller verminderen, maar ook bijwerkingen en resistentie veroorzaken. Adviseer direct contact bij koorts, koude rillingen, flankpijn of ziek worden."
     sources:
       - name: "NHG-Standaard Urineweginfecties: beleid"
         url: "https://richtlijnen.nhg.org/standaarden/urineweginfecties#volledige-tekst-richtlijnen-beleid-bij-cystitis"
       - name: "Thuisarts: blaasontsteking vrouw"
-        url: "https://www.thuisarts.nl/blaasontsteking/ik-heb-blaasontsteking-vrouw"
+        url: "https://www.thuisarts.nl/blaasontsteking-bij-vrouwen/ik-heb-blaasontsteking-vrouw"
 
 logic:
-  # Not all 7 criteria met → rule not applicable
+  # The scope check is required in addition to the seven clinical criteria.
+  - when: ["healthyWoman not_includes 8"]
+    show: other.ruleNotApplicable
   - when: ["healthyWoman not_includes 1"]
     show: other.ruleNotApplicable
   - when: ["healthyWoman not_includes 2"]
@@ -163,12 +181,12 @@ logic:
   - when: ["healthyWoman not_includes 7"]
     show: other.ruleNotApplicable
 
-  # All criteria met + treatment selection
-  - when: ["healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 0"]
+  # Scope and all criteria met + treatment selection
+  - when: ["healthyWoman includes 8", "healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 0"]
     show: uti.local.healthy.0
-  - when: ["healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 1"]
+  - when: ["healthyWoman includes 8", "healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 1"]
     show: uti.local.healthy.1
-  - when: ["healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 2"]
+  - when: ["healthyWoman includes 8", "healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 2"]
     show: uti.local.healthy.2
-  - when: ["healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 3"]
+  - when: ["healthyWoman includes 8", "healthyWoman includes 1", "healthyWoman includes 2", "healthyWoman includes 3", "healthyWoman includes 4", "healthyWoman includes 5", "healthyWoman includes 6", "healthyWoman includes 7", "treatment == 3"]
     show: uti.local.healthy.3

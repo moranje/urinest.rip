@@ -39,7 +39,24 @@ testcases, en per optie claim, verdict en bron-ID. Nieuwe domeinen kunnen dezelf
 door hun flow-ID aan `questionDefenseRequiredForFlows` en `optionDefenseRequiredForFlows` toe te
 voegen.
 
-## Review 2026-06-01
+## Inhoudelijke hercontrole op 28 december 2026
+
+**Klinische vrijgave staat open.** De aangeleverde NHG-Standaard M05 versie 5.5 (juli 2026)
+en LESA versie 2026.2.1 (oktober 2026) zijn gecontroleerd voor de onderdelen van de beslisroutes.
+De PDF-bestanden blijven buiten de repository. De limiet van 183 dagen blijft gelden.
+De datum bovenaan het bronregister beschrijft de laatste wijziging van de matrix.
+De datum per bron geeft aan wanneer die bron voor de beschreven toepassing is gecontroleerd.
+
+Het openbare NHG-herzieningsbericht onderbouwt de ketaminewaarschuwing en terughoudendheid met
+pivmecillinam. De openbare inleiding bij de NHG-TriageWijzer beschrijft het toepassingsgebied en
+de extra ingangsklacht bij mogelijke zwangerschap. De criteria achter de login zijn niet beoordeeld.
+De sleutels `triage.u2` en `triage.u3` blijven bestaan voor oudere links. De uitkomsten wijzen
+geen vaste urgentiecategorie toe. De triagist gebruikt het actuele protocol.
+
+Zie [de inhoudelijke beoordeling en testresultaten](design-audit-2026-12-28.md) voor de wijzigingen
+per route, de gebruikte bronnen en de controles die voor publicatie nodig zijn.
+
+## Historische review van 1 juni 2026
 
 Primaire bronnen zijn opnieuw gecontroleerd op 1 juni 2026:
 
@@ -53,10 +70,9 @@ Primaire bronnen zijn opnieuw gecontroleerd op 1 juni 2026:
 - NHG-TriageWijzer: publieke urgentiecategorieen voor U2/U3-labels; inhoudelijke
   UWI-beslissingen blijven gekoppeld aan NHG/Verenso.
 
-## Inhoudelijke conclusie
+## Geneesmiddelen en differentiaaldiagnose
 
-De flowstappen zijn compleet voor de scope van deze app: urineonderzoek in de huisartsenpraktijk
-en triage/beleid na testuitslagen. Pivmecillinam is bewust niet als standaard behandeloptie
+Pivmecillinam is bewust niet als standaard behandeloptie
 toegevoegd: de NHG-bron adviseert terughoudendheid en beschrijft lage tot zeer lage
 bewijszekerheid ten opzichte van bestaande opties.
 
