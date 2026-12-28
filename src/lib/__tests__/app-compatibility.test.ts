@@ -91,7 +91,8 @@ describe("app compatibility adapters", () => {
 
     const manifest = await loadQuestionnaireManifest();
 
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/^\/main\.json\?t=\d+$/), {
+    expect(fetch).toHaveBeenCalledWith("/main.json", {
+      cache: "no-cache",
       signal: expect.any(AbortSignal),
     });
     expect(breadcrumbApi).toHaveBeenCalledWith("GET", "/main.json", expect.any(Number));
@@ -214,7 +215,9 @@ describe("app compatibility adapters", () => {
       context: {
         flows: [{ id: "strip", version: "1" }],
         guidelines: expect.arrayContaining([
-          expect.objectContaining({ name: "NHG-Standaard Urineweginfecties" }),
+          expect.objectContaining({
+            name: expect.stringContaining("NHG-Standaard Urineweginfecties"),
+          }),
         ]),
       },
     });

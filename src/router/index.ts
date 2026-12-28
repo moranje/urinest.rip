@@ -11,7 +11,6 @@ import { shouldUseRouteViewTransition } from "./view-transition-policy";
 
 import LandingPage from "../views/LandingPage.vue";
 import ResultPage from "../views/ResultPage.vue";
-import AboutPage from "../views/AboutPage.vue";
 import ErrorPage from "../views/ErrorPage.vue";
 
 const clinicalDataReadyGuard = createBeslismodelDataReadyGuard({
@@ -54,7 +53,7 @@ const routes = [
     props: true,
     beforeEnter: clinicalDataReadyGuard,
   },
-  { path: "/over", name: "About", component: AboutPage },
+  { path: "/over", name: "About", component: () => import("../views/AboutPage.vue") },
   { path: "/error", name: "Error", component: ErrorPage },
   {
     path: "/admin/login",
@@ -75,10 +74,16 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, _from, next) => {
-  if (to.meta.requiresAuth) {
+router.beforeEach(async (to, _from, next) => {
+  // Resolve admin sessions only for admin routes, including direct login links.
+  if (to.meta.requiresAuth || to.name === "AdminLogin") {
     const authStore = useAuthStore();
-    if (!authStore.isAuthenticated) {
+    await authStore.init();
+    if (to.name === "AdminLogin" && authStore.isAuthenticated) {
+      next({ name: "AdminLogs" });
+      return;
+    }
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
       next({ name: "AdminLogin" });
       return;
     }

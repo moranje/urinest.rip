@@ -31,12 +31,17 @@ window.addEventListener("error", (e) => {
   });
 });
 
-// Initialize error context, log sink, web vitals, and auth
+// Initialize error context, log sink, and web vitals
 initErrorContext();
 initLogSink();
 initWebVitalsTelemetry();
 
-import { useAuthStore } from "./store/authStore";
-useAuthStore().init();
-
 app.mount("#app");
+
+// Page URLs can identify clinical routes. Keep external traffic measurement opt-in.
+if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ANALYTICS === "true") {
+  const script = document.createElement("script");
+  script.src = "https://stats.oranje.wtf/script.js";
+  script.dataset.websiteId = "5a78018c-2afb-424a-aa8d-ac9a8cdfcb0f";
+  document.head.append(script);
+}

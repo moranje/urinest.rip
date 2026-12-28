@@ -78,7 +78,9 @@ export const loadQuestionnaireManifest = async (): Promise<
   const started = performance.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(new TimeoutError(10000)), 10000);
-  const response = await fetch(`${appConfig.manifestUrl}?t=${Date.now()}`, {
+  const response = await fetch(appConfig.manifestUrl, {
+    // Match the exact Workbox precache URL offline. Revalidate online without a service worker.
+    cache: "no-cache",
     signal: controller.signal,
   })
     .catch((error: unknown) => {
